@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KH Content Video Generator — AI Video Studio & Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            neonBg: '#090919',
+            neonSidebar: '#0d0e24',
+            neonCard: '#131633',
+            neonCardLight: '#191d42',
+            neonBorder: '#272c5c',
+            neonPurple: '#7c3aed',
+            neonViolet: '#9333ea',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #090919;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090919; }
+    ::-webkit-scrollbar-thumb { background: #2e346b; border-radius: 999px; }
+    .neon-glow { box-shadow: 0 0 24px rgba(124, 58, 237, 0.35); }
+    .neon-btn {
+      background: linear-gradient(90deg, #6d28d9 0%, #9333ea 50%, #7e22ce 100%);
+      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.45);
+      transition: all 0.2s ease;
+    }
+    .neon-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .banner-gradient {
+      background: radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.35), transparent 45%),
+                  linear-gradient(115deg, #4c1d95 0%, #6d28d9 45%, #1e3a8a 100%);
+    }
+    .glass-panel {
+      background: rgba(19, 22, 51, 0.92);
+      border: 1px solid rgba(55, 65, 130, 0.45);
+      backdrop-filter: blur(12px);
+    }
+    @keyframes spinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .spin-slow { animation: spinSlow 18s linear infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 h-16 bg-[#0c0d22]/95 border-b border-[#232854] backdrop-blur-md px-4 lg:px-6 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-[#181c3d] text-slate-200 hover:bg-[#232854]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-purple-600/30">
+        <svg class="w-5 h-5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      <div class="leading-tight">
+        <div class="font-bold text-base sm:text-lg tracking-tight text-white">KH Content</div>
+        <div class="font-semibold text-xs sm:text-sm text-purple-300 -mt-0.5">Video Generator</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2.5 sm:gap-4">
+      <!-- Mode Switcher (User vs Admin) -->
+      <div class="bg-[#151838] p-1 rounded-xl border border-[#2a3066] flex items-center text-xs font-semibold">
+        <button id="btnUserMode" onclick="switchPortal('user')" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow transition">
+          User Studio
+        </button>
+        <button id="btnAdminMode" onclick="switchPortal('admin')" class="px-3 py-1.5 rounded-lg text-amber-300 hover:text-amber-200 flex items-center gap-1 transition">
+          <span>👑</span> Admin
+        </button>
+      </div>
+
+      <!-- API Key Quick Setup Button -->
+      <button onclick="openModal('apiModal')" title="Connect Real AI API Key" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#161a3b] border border-cyan-500/30 text-xs font-medium text-cyan-300 hover:bg-[#1e234d] transition">
+        <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="apiStatusLabel">Engine Ready</span>
+      </button>
+
+      <!-- User Profile Pill -->
+      <div class="hidden md:flex items-center gap-2.5 bg-[#151838] border border-[#282e63] rounded-full pl-1.5 pr-3.5 py-1">
+        <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=KoThura&backgroundColor=b6e3f4" alt="Ko Thura" class="w-7 h-7 rounded-full border border-emerald-400" />
+        <span class="text-xs font-medium text-slate-200">Welcome, Ko Thura</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex relative">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-60 bg-[#0d0e24] border-r border-[#20244d] flex flex-col justify-between p-3.5 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 pt-20 lg:pt-4">
+      <nav id="sidebarNav" class="space-y-1.5"></nav>
+
+      <div class="pt-4 border-t border-[#1e2247]">
+        <button onclick="showToast('Logged out demo session safely.', 'info')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-rose-400 hover:bg-rose-500/10 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 sm:p-6 max-w-[1440px] mx-auto w-full space-y-6">
+
+      <!-- ==================== USER DASHBOARD VIEW ==================== -->
+      <div id="userView" class="space-y-6">
+
+        <!-- Credit Balance Hero Banner -->
+        <div class="banner-gradient rounded-2xl p-5 sm:p-6 border border-purple-400/30 relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
+          <div class="flex items-center gap-4 sm:gap-5 z-10">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shrink-0">
+              <svg class="w-9 h-9 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4zm-6.75 11.25L10 18l-1.25-2.75L6 14l2.75-1.25L10 10l1.25 2.75L14 14l-2.75 1.25z"/></svg>
+            </div>
+            <div>
+              <p class="text-xs sm:text-sm font-medium text-purple-100/90">Your Credit Balance</p>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="creditBalance" class="text-3xl sm:text-4xl font-extrabold text-amber-300 tracking-tight">750</span>
+                <span class="text-xl sm:text-2xl font-bold text-white">Credits</span>
+              </div>
+              <button onclick="openModal('buyCreditsModal')" class="mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-semibold border border-purple-300/30 shadow-lg transition">
+                Buy Credits <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Decorative Film Reel -->
+          <div class="hidden md:flex items-center gap-3 z-10 opacity-90">
+            <div class="w-24 h-24 rounded-full border-4 border-cyan-300/40 flex items-center justify-center bg-indigo-950/50 spin-slow">
+              <div class="w-8 h-8 rounded-full border-2 border-cyan-200/60"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generate Video Studio Card -->
+        <section class="glass-panel rounded-2xl p-5 sm:p-6 shadow-2xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div class="flex items-center gap-2.5">
+              <span class="text-amber-400 text-xl">⚡</span>
+              <h2 class="text-lg sm:text-xl font-bold text-white">Generate Video</h2>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="applyPresetPrompt('Cyberpunk neon city in Yangon at night, flying cars, rain reflections, 4K cinematic')" class="text-[11px] px-2.5 py-1 rounded-full bg-[#1e2352] hover:bg-purple-600/40 border border-purple-400/20 text-purple-200 transition">✨ Cyberpunk Yangon</button>
+              <button onclick="applyPresetPrompt('Ancient Bagan temples at golden sunrise, hot air balloons floating over mist, drone shot')" class="text-[11px] px-2.5 py-1 rounded-full bg-[#1e2352] hover:bg-purple-600/40 border border-purple-400/20 text-purple-200 transition">✨ Bagan Sunrise</button>
+              <button onclick="applyPresetPrompt('Cute futuristic AI girl smiling in a neon studio, anime 3D render, vibrant lighting')" class="text-[11px] px-2.5 py-1 rounded-full bg-[#1e2352] hover:bg-purple-600/40 border border-purple-400/20 text-purple-200 transition">✨ Neon AI Girl</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left: Video Prompt & Ratio -->
+            <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-sm font-semibold text-slate-200">1. Video Prompt</label>
+                  <button onclick="enhancePrompt()" class="text-xs text-cyan-300 hover:text-cyan-200 font-medium flex items-center gap-1">
+                    🪄 AI Enhance Prompt
+                  </button>
+                </div>
+                <div class="relative">
+                  <textarea id="promptInput" rows="5" oninput="updateCharCount()" placeholder="Enter your video prompt here... (e.g., Cinematic 4K shot of a futuristic neon street with glowing rain reflections...)" class="w-full rounded-xl bg-[#10132e] border border-[#2c336b] focus:border-purple-500 focus:ring-2 focus:ring-purple-500/30 text-sm text-white placeholder-slate-400 p-3.5 outline-none resize-none transition"></textarea>
+                  <span id="charCount" class="absolute bottom-3 right-3 text-xs text-slate-400">0 / 5000</span>
+                </div>
+                <div class="flex items-center gap-1.5 mt-2 text-xs text-emerald-400 font-medium">
+                  <span class="w-4 h-4 rounded-full bg-emerald-500/20 flex items-center justify-center text-[10px]">✓</span>
+                  No character limit!
+                </div>
+              </div>
+
+              <!-- Aspect Ratio Quick Buttons -->
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="setAspectRatio('9:16')" id="ratioLeft916" class="ratio-btn flex items-center justify-center gap-3 p-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 border border-purple-400 text-white shadow-lg transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2" stroke-width="2"/></svg>
+                  <div class="text-left leading-tight">
+                    <div class="font-bold text-sm">9:16</div>
+                    <div class="text-[11px] text-purple-100">(Portrait)</div>
+                  </div>
+                </button>
+                <button type="button" onclick="setAspectRatio('16:9')" id="ratioLeft169" class="ratio-btn flex items-center justify-center gap-3 p-3.5 rounded-xl bg-[#15193b] border border-[#2c336b] text-slate-300 hover:border-purple-400/50 transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" stroke-width="2"/></svg>
+                  <div class="text-left leading-tight">
+                    <div class="font-bold text-sm">16:9</div>
+                    <div class="text-[11px] text-slate-400">(Landscape)</div>
+                  </div>
+                </button>
+              </div>
+
+              <!-- Generate CTA Button -->
+              <button id="generateBtn" onclick="startVideoGeneration()" class="neon-btn w-full py-3.5 px-6 rounded-xl font-bold text-base text-white flex items-center justify-center gap-2.5">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+                <span>Generate Video ✨</span>
+                <span class="text-xs font-normal bg-black/25 px-2 py-0.5 rounded-full">-25 Credits</span>
+              </button>
+            </div>
+
+            <!-- Right: Settings Panel -->
+            <div class="lg:col-span-5 bg-[#10132e]/80 border border-[#242a5c] rounded-xl p-4 sm:p-5 space-y-4">
+              <h3 class="text-sm font-semibold text-slate-200">2. Settings</h3>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1.5">AI Model</label>
+                <select id="modelSelect" class="w-full rounded-xl bg-[#171b40] border border-[#2e3570] px-3.5 py-2.5 text-sm text-white outline-none focus:border-purple-500">
+                  <option value="OmniFlash 1.2">✨ OmniFlash 1.2 (Fast & Sharp)</option>
+                  <option value="Veo Cinematic 3.1">🎬 Veo Cinematic 3.1 (Photorealistic)</option>
+                  <option value="AnimeMotion Pro">🌸 AnimeMotion Pro (3D / Anime)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1.5">Duration</label>
+                <select id="durationSelect" class="w-full rounded-xl bg-[#171b40] border border-[#2e3570] px-3.5 py-2.5 text-sm text-white outline-none focus:border-purple-500">
+                  <option value="5">5 Seconds (Quick Preview)</option>
+                  <option value="15">15 Seconds (TikTok / Reels)</option>
+                  <option value="30" selected>30 Seconds (Full Scene)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1.5">Aspect Ratio</label>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button type="button" onclick="setAspectRatio('9:16')" id="ratioRight916" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-violet-600 border border-purple-400 text-white text-xs font-semibold">
+                    <span>📱</span> 9:16 (Portrait)
+                  </button>
+                  <button type="button" onclick="setAspectRatio('16:9')" id="ratioRight169" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#171b40] border border-[#2e3570] text-slate-300 text-xs font-semibold">
+                    <span>🖥️</span> 16:9 (Landscape)
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1.5">Resolution</label>
+                <select id="resolutionSelect" class="w-full rounded-xl bg-[#171b40] border border-[#2e3570] px-3.5 py-2.5 text-sm text-white outline-none focus:border-purple-500">
+                  <option value="1080p Full HD" selected>1080p Full HD</option>
+                  <option value="4K Ultra HD">4K Ultra HD (60 FPS)</option>
+                  <option value="720p HD">720p HD (Fast)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar (Hidden until generating) -->
+          <div id="generationProgressBox" class="hidden mt-6 p-4 rounded-xl bg-[#0e1129] border border-purple-500/40 space-y-2.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <span id="progressStatusText" class="font-semibold text-purple-300 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-ping"></span>
+                Initializing AI Neural Diffusion...
+              </span>
+              <span id="progressPercentText" class="font-bold text-amber-300">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-[#1b204a] rounded-full overflow-hidden">
+              <div id="progressBarFill" class="h-full bg-gradient-to-r from-cyan-400 via-purple-500 to-fuchsia-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Middle Grid: Payment Methods & Recent Videos -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Payment Methods -->
+          <section class="lg:col-span-6 glass-panel rounded-2xl p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2 font-bold text-white">
+                <span class="text-sky-400">💳</span> Payment Methods
+              </div>
+              <button onclick="openModal('buyCreditsModal')" class="text-xs text-purple-300 hover:text-white font-medium">View All →</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div onclick="openBuyWithMethod('USDT')" class="cursor-pointer rounded-xl bg-gradient-to-b from-[#13323b] to-[#121936] border border-teal-500/30 hover:border-teal-400 p-3.5 text-center transition">
+                <div class="w-10 h-10 mx-auto rounded-full bg-teal-500/20 text-teal-300 flex items-center justify-center font-extrabold text-lg mb-2">₮</div>
+                <div class="font-bold text-sm text-white">USDT</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 line-clamp-2">Multi-Network (TRC20, ERC20)</div>
+                <span class="inline-block mt-2.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">2% Fee</span>
+              </div>
+
+              <div onclick="openBuyWithMethod('MMK')" class="cursor-pointer rounded-xl bg-gradient-to-b from-[#17284a] to-[#121936] border border-blue-500/30 hover:border-blue-400 p-3.5 text-center transition">
+                <div class="w-10 h-10 mx-auto rounded-full bg-blue-500/20 text-blue-300 flex items-center justify-center text-lg mb-2">🏛️</div>
+                <div class="font-bold text-sm text-white">MMK</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 line-clamp-2">Local Payment (KBZPay / CB / MPU)</div>
+                <span class="inline-block mt-2.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">2% Fee</span>
+              </div>
+
+              <div onclick="openBuyWithMethod('USD')" class="cursor-pointer rounded-xl bg-gradient-to-b from-[#1b224a] to-[#121936] border border-indigo-500/30 hover:border-indigo-400 p-3.5 text-center transition">
+                <div class="w-10 h-10 mx-auto rounded-full bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-lg mb-2">💳</div>
+                <div class="font-bold text-sm text-white">USD</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 line-clamp-2">International Card (PayPal / Stripe)</div>
+                <span class="inline-block mt-2.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">2% Fee</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Recent Videos -->
+          <section class="lg:col-span-6 glass-panel rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2 font-bold text-white">
+                <span class="text-purple-400">🕒</span> Recent Videos
+              </div>
+              <span id="videoCountBadge" class="text-xs text-purple-300 font-medium">3 Videos</span>
+            </div>
+
+            <div id="recentVideosList" class="space-y-2.5 max-h-[230px] overflow-y-auto pr-1"></div>
+          </section>
+        </div>
+
+        <!-- Bottom Grid: My Account & Upgrade Banner -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <section class="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-3">
+            <div class="flex items-center gap-2 font-bold text-white text-sm">
+              <span class="text-purple-400">👤</span> My Account
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between py-1 border-b border-[#222752]">
+                <span class="text-slate-400">Email</span>
+                <span class="text-slate-200 font-medium">user@gmail.com</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-[#222752]">
+                <span class="text-slate-400">Google Account</span>
+                <span class="text-emerald-400 font-semibold">● Connected</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-[#222752]">
+                <span class="text-slate-400">Total Spent</span>
+                <span id="totalSpentText" class="text-amber-300 font-bold">$ 12.50</span>
+              </div>
+              <div class="flex justify-between py-1">
+                <span class="text-slate-400">Member Since</span>
+                <span class="text-slate-300">Dec 5, 2026</span>
+              </div>
+            </div>
+            <button onclick="openModal('buyCreditsModal')" class="w-full py-2 rounded-xl bg-violet-600/80 hover:bg-violet-600 text-xs font-semibold text-white transition">
+              Upgrade Account
+            </button>
+          </section>
+
+          <section class="lg:col-span-7 rounded-2xl p-5 sm:p-6 bg-gradient-to-r from-[#241654] via-[#341d7a] to-[#1d2b6b] border border-purple-400/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="space-y-2">
+              <h3 class="text-lg sm:text-xl font-extrabold text-amber-300 leading-snug">
+                Upgrade Your Creativity<br/>with KH Content Video Generator!
+              </h3>
+              <ul class="text-xs text-slate-200 space-y-1">
+                <li>✅ More Credits & Priority GPU Queue</li>
+                <li>✅ 4K Ultra HD & Watermark-Free Export</li>
+                <li>✅ Direct Veo & OmniFlash Pro Access</li>
+              </ul>
+              <button onclick="openModal('buyCreditsModal')" class="mt-2 inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">
+                Buy Now <span>→</span>
+              </button>
+            </div>
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-5xl shrink-0">
+              🎬
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ==================== ADMIN DASHBOARD VIEW ==================== -->
+      <div id="adminView" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
+              <span class="text-purple-400">📊</span> Admin Dashboard
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400">Platform Overview & Live Statistics</p>
+          </div>
+          <div class="flex items-center gap-2 bg-[#14183b] border border-[#2a316b] rounded-xl px-3.5 py-2 text-xs text-slate-200">
+            <span>📅</span> Last 30 Days
+          </div>
+        </div>
+
+        <!-- 6 KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="rounded-2xl p-4 bg-gradient-to-br from-[#142859] to-[#111638] border border-blue-500/30 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-500/20 text-blue-300 flex items-center justify-center text-xl">👥</div>
+            <div>
+              <div class="text-xs text-slate-300">Total Users</div>
+              <div class="text-2xl font-extrabold text-white">12,580</div>
+              <div class="text-xs text-emerald-400 font-semibold">↑ +12%</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-gradient-to-br from-[#113b3f] to-[#111638] border border-emerald-500/30 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xl">🪙</div>
+            <div>
+              <div class="text-xs text-slate-300">Total Credits Sold</div>
+              <div id="adminCreditsSold" class="text-2xl font-extrabold text-white">245,000</div>
+              <div class="text-xs text-emerald-400 font-semibold">↑ +18%</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-gradient-to-br from-[#381963] to-[#111638] border border-purple-500/30 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center text-xl">$</div>
+            <div>
+              <div class="text-xs text-slate-300">Total Revenue</div>
+              <div id="adminTotalRevenue" class="text-2xl font-extrabold text-white">$2,450.00</div>
+              <div class="text-xs text-emerald-400 font-semibold">↑ +20%</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-gradient-to-br from-[#231d5c] to-[#111638] border border-indigo-500/30 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-xl">▶️</div>
+            <div>
+              <div class="text-xs text-slate-300">Total Videos</div>
+              <div id="adminTotalVideos" class="text-2xl font-extrabold text-white">18,720</div>
+              <div class="text-xs text-emerald-400 font-semibold">↑ +25%</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-gradient-to-br from-[#472c18] to-[#111638] border border-amber-500/30 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-xl">✓</div>
+            <div>
+              <div class="text-xs text-slate-300">Successful Payments</div>
+              <div class="text-2xl font-extrabold text-white">98.5%</div>
+              <div class="text-xs text-emerald-400 font-semibold">↑ +0.5%</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-gradient-to-br from-[#123c4a] to-[#111638] border border-cyan-500/30 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xl">⏳</div>
+            <div>
+              <div class="text-xs text-slate-300">Pending Orders</div>
+              <div class="text-2xl font-extrabold text-white">120</div>
+              <div class="text-xs text-amber-400 font-semibold">↓ -5%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 glass-panel rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-white text-sm sm:text-base">Revenue Overview</h3>
+              <span class="text-xs px-2.5 py-1 rounded-lg bg-[#1a1f47] text-slate-300">7 Days</span>
+            </div>
+            <svg viewBox="0 0 500 170" class="w-full h-44 overflow-visible">
+              <defs>
+                <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <g stroke="#232959" stroke-width="1">
+                <line x1="35" y1="20" x2="485" y2="20"/>
+                <line x1="35" y1="60" x2="485" y2="60"/>
+                <line x1="35" y1="100" x2="485" y2="100"/>
+                <line x1="35" y1="140" x2="485" y2="140"/>
+              </g>
+              <g fill="#94a3b8" font-size="10">
+                <text x="5" y="24">2K</text>
+                <text x="0" y="64">1.5K</text>
+                <text x="5" y="104">1K</text>
+                <text x="5" y="144">500</text>
+                <text x="35" y="162">Dec 3</text>
+                <text x="125" y="162">Dec 6</text>
+                <text x="225" y="162">Dec 9</text>
+                <text x="325" y="162">Dec 12</text>
+                <text x="435" y="162">Dec 15</text>
+              </g>
+              <path d="M40,115 L110,95 L180,100 L250,88 L320,82 L390,62 L465,30 L465,140 L40,140 Z" fill="url(#revGrad)"/>
+              <polyline fill="none" stroke="#a855f7" stroke-width="3" points="40,115 110,95 180,100 250,88 320,82 390,62 465,30"/>
+              <g fill="#38bdf8" stroke="#fff" stroke-width="1.5">
+                <circle cx="40" cy="115" r="4"/>
+                <circle cx="110" cy="95" r="4"/>
+                <circle cx="180" cy="100" r="4"/>
+                <circle cx="250" cy="88" r="4"/>
+                <circle cx="320" cy="82" r="4"/>
+                <circle cx="390" cy="62" r="4"/>
+                <circle cx="465" cy="30" r="4"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="lg:col-span-5 glass-panel rounded-2xl p-5 flex flex-col justify-between">
+            <h3 class="font-bold text-white text-sm sm:text-base mb-3">Payment Methods</h3>
+            <div class="flex items-center justify-around gap-4 my-auto">
+              <div class="relative w-32 h-32 rounded-full flex items-center justify-center" style="background: conic-gradient(#10b981 0% 40%, #3b82f6 40% 75%, #f59e0b 75% 100%);">
+                <div class="w-20 h-20 rounded-full bg-[#131633] flex items-center justify-center font-extrabold text-lg text-white">40%</div>
+              </div>
+              <div class="space-y-2.5 text-xs">
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> <span class="text-slate-200 font-semibold">USDT — 40%</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-500"></span> <span class="text-slate-200 font-semibold">MMK — 35%</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span> <span class="text-slate-200 font-semibold">USD — 25%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Admin Row: Recent Payments & Top Users -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-8 glass-panel rounded-2xl p-5 overflow-x-auto">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-white text-sm sm:text-base">Recent Payments</h3>
+              <span class="text-xs text-purple-300">Live Ledger</span>
+            </div>
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="text-slate-400 border-b border-[#252b5e]">
+                  <th class="py-2">Order ID</th>
+                  <th class="py-2">User</th>
+                  <th class="py-2">Amount</th>
+                  <th class="py-2">Method</th>
+                  <th class="py-2">Status</th>
+                  <th class="py-2">Time</th>
+                </tr>
+              </thead>
+              <tbody id="adminPaymentsTable" class="divide-y divide-[#1e234d]"></tbody>
+            </table>
+          </div>
+
+          <div class="lg:col-span-4 glass-panel rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2">🏆 Top Users</h3>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#181c42]">
+                <div class="flex items-center gap-2.5">
+                  <span class="font-bold text-amber-300 text-xs">1</span>
+                  <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=MayWin" class="w-8 h-8 rounded-full bg-purple-900" />
+                  <div>
+                    <div class="text-xs font-bold text-white">MayWin</div>
+                    <div class="text-[11px] text-slate-400">8,500 Credits</div>
+                  </div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-semibold">VIP</span>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#181c42]">
+                <div class="flex items-center gap-2.5">
+                  <span class="font-bold text-slate-300 text-xs">2</span>
+                  <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=KoThura" class="w-8 h-8 rounded-full bg-blue-900" />
+                  <div>
+                    <div class="text-xs font-bold text-white">KoThura</div>
+                    <div id="adminKoThuraCredits" class="text-[11px] text-slate-400">750 Credits</div>
+                  </div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-400/20 text-purple-300 font-semibold">Pro</span>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#181c42]">
+                <div class="flex items-center gap-2.5">
+                  <span class="font-bold text-amber-600 text-xs">3</span>
+                  <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=Thiri" class="w-8 h-8 rounded-full bg-pink-900" />
+                  <div>
+                    <div class="text-xs font-bold text-white">ThiriThiri</div>
+                    <div class="text-[11px] text-slate-400">5,800 Credits</div>
+                  </div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-300 font-semibold">Creator</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="pt-4 pb-2 border-t border-[#1e224a] flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2">
+        <div>KH Content Video Generator © 2026. All rights reserved.</div>
+        <div class="flex items-center gap-4">
+          <span class="flex items-center gap-1.5 text-emerald-400 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> System Online
+          </span>
+          <span>Uptime: 99.9%</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ==================== VIDEO PREVIEW & DOWNLOAD MODAL ==================== -->
+  <div id="videoModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-2xl w-full p-5 sm:p-6 border border-purple-500/40 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-white text-base sm:text-lg">🎬 Generated AI Video Preview</h3>
+          <p id="modalVideoMeta" class="text-xs text-purple-300">OmniFlash 1.2 • 9:16 • 1080p Full HD</p>
+        </div>
+        <button onclick="closeVideoModal()" class="p-2 rounded-lg bg-[#1d224f] text-slate-300 hover:text-white">✕</button>
+      </div>
+
+      <div class="bg-[#070814] rounded-xl border border-[#282f66] p-3 flex items-center justify-center">
+        <canvas id="videoCanvas" class="rounded-lg max-h-[380px] w-auto shadow-lg"></canvas>
+      </div>
+
+      <p id="modalPromptDisplay" class="text-xs text-slate-300 bg-[#10132e] p-3 rounded-xl border border-[#242a5c] line-clamp-2"></p>
+
+      <div class="flex flex-wrap items-center justify-end gap-3">
+        <button onclick="downloadCanvasPNG()" class="px-4 py-2.5 rounded-xl bg-[#1c214d] hover:bg-[#262d66] text-xs sm:text-sm font-semibold text-cyan-300 border border-cyan-500/30 transition">
+          🖼️ Save HD Frame (.PNG)
+        </button>
+        <button id="downloadWebmBtn" onclick="downloadRecordedVideo()" class="neon-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+          ⬇️ Download Video (.WebM)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BUY CREDITS MODAL ==================== -->
+  <div id="buyCreditsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-6 border border-purple-500/40 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-white">🪙 Top Up AI Credits</h3>
+        <button onclick="closeModal('buyCreditsModal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <button onclick="selectPackage(500, 10)" id="pkg500" class="pkg-btn p-3 rounded-xl bg-violet-600/30 border-2 border-purple-400 text-center">
+          <div class="font-extrabold text-amber-300 text-base">500</div>
+          <div class="text-[11px] text-slate-200">Credits</div>
+          <div class="mt-1 text-xs font-bold text-white">$10.00</div>
+        </button>
+        <button onclick="selectPackage(1200, 20)" id="pkg1200" class="pkg-btn p-3 rounded-xl bg-[#15193b] border border-[#2c336b] text-center">
+          <div class="font-extrabold text-amber-300 text-base">1,200</div>
+          <div class="text-[11px] text-slate-200">Credits</div>
+          <div class="mt-1 text-xs font-bold text-white">$20.00</div>
+        </button>
+        <button onclick="selectPackage(3500, 50)" id="pkg3500" class="pkg-btn p-3 rounded-xl bg-[#15193b] border border-[#2c336b] text-center">
+          <div class="font-extrabold text-amber-300 text-base">3,500</div>
+          <div class="text-[11px] text-slate-200">Credits</div>
+          <div class="mt-1 text-xs font-bold text-white">$50.00</div>
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1.5">Select Payment Gateway</label>
+        <select id="payMethodSelect" class="w-full rounded-xl bg-[#15193b] border border-[#2c336b] px-3.5 py-2.5 text-sm text-white">
+          <option value="USDT">USDT (TRC20 / BEP20)</option>
+          <option value="MMK">MMK (KBZPay / CB Bank / MPU)</option>
+          <option value="USD">USD (Visa / Mastercard / Stripe)</option>
+        </select>
+      </div>
+
+      <button onclick="confirmCreditPurchase()" class="neon-btn w-full py-3 rounded-xl font-bold text-sm text-white">
+        Confirm Instant Top-Up
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== API SETTINGS MODAL ==================== -->
+  <div id="apiModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-6 border border-cyan-500/40 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">🔑 Connect Gemini / Veo API Key</h3>
+        <button onclick="closeModal('apiModal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        သင့်ရဲ့ Google AI Studio (Gemini / Veo) API Key ကို ထည့်သွင်းပြီး Prompt Enhancement နဲ့ Cloud AI Engine ကို တိုက်ရိုက်ချိတ်ဆက်နိုင်ပါတယ်။ (Key မထည့်ထားလည်း Built-in Canvas Video Renderer ဖြင့် အပြည့်အဝ သုံးနိုင်ပါသည်။)
+      </p>
+      <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-xl bg-[#10132e] border border-[#2c336b] px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400" />
+      <div class="flex justify-end gap-2">
+        <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-[#181d47] border border-purple-400/50 text-xs sm:text-sm font-medium text-white shadow-2xl"></div>
+
+  <script>
+    // ==================== STATE ====================
+    let state = {
+      portal: 'user',
+      credits: 750,
+      totalSpent: 12.50,
+      aspectRatio: '9:16',
+      selectedPkgCredits: 500,
+      selectedPkgPrice: 10,
+      geminiApiKey: localStorage.getItem('kh_gemini_key') || '',
+      videos: [
+        {
+          id: 'v1',
+          prompt: 'Three young Myanmar creators filming a neon comedy vlog in Yangon downtown',
+          model: 'OmniFlash 1.2',
+          ratio: '9:16',
+          resolution: '1080p Full HD',
+          duration: '00:00:30',
+          date: 'Dec 9, 2026',
+          theme: 'cyber'
+        },
+        {
+          id: 'v2',
+          prompt: 'Golden Buddhist stupas in Bagan glowing under dramatic sunset clouds, 4K drone',
+          model: 'Veo Cinematic 3.1',
+          ratio: '16:9',
+          resolution: '1080p Full HD',
+          duration: '00:00:30',
+          date: 'Dec 8, 2026',
+          theme: 'gold'
+        },
+        {
+          id: 'v3',
+          prompt: 'Mystical forest owl perched on an ancient glowing tree branch at midnight',
+          model: 'OmniFlash 1.2',
+          ratio: '9:16',
+          resolution: '1080p Full HD',
+          duration: '00:00:30',
+          date: 'Dec 7, 2026',
+          theme: 'emerald'
+        }
+      ],
+      payments: [
+        { id: '#P2026001', user: 'Thura123', amount: '$10.00', method: 'USDT', status: 'Paid', time: '2m ago' },
+        { id: '#P2026002', user: 'MayWin', amount: 'MMK 50,000', method: 'MMK', status: 'Paid', time: '5m ago' },
+        { id: '#P2026003', user: 'KoThant', amount: '$20.00', method: 'USD', status: 'Paid', time: '8m ago' },
+        { id: '#P2026004', user: 'SuSu', amount: '$10.00', method: 'USDT', status: 'Paid', time: '12m ago' },
+        { id: '#P2026005', user: 'KyawZaw', amount: 'MMK 30,000', method: 'MMK', status: 'Paid', time: '15m ago' }
+      ]
+    };
+
+    let activeAnimFrame = null;
+    let currentPlayingVideo = null;
+
+    // ==================== INITIALIZATION ====================
+    function init() {
+      renderSidebar();
+      renderRecentVideos();
+      renderAdminPayments();
+      updateCreditUI();
+      if (state.geminiApiKey) {
+        document.getElementById('geminiApiKeyInput').value = state.geminiApiKey;
+        document.getElementById('apiStatusLabel').textContent = 'Gemini API Linked';
+      }
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebarNav');
+      const userItems = [
+        { icon: '🏠', label: 'Dashboard', active: true, action: () => switchPortal('user') },
+        { icon: '💳', label: 'Buy Credits', active: false, action: () => openModal('buyCreditsModal') },
+        { icon: '🎬', label: 'Video Generator', active: false, action: () => document.getElementById('promptInput').focus() },
+        { icon: '🎞️', label: 'My Videos', active: false, action: () => playVideoItem(state.videos[0]) },
+        { icon: '🧾', label: 'Payment History', active: false, action: () => switchPortal('admin') },
+        { icon: '🔑', label: 'API Settings', active: false, action: () => openModal('apiModal') }
+      ];
+      const adminItems = [
+        { icon: '📊', label: 'Dashboard', active: true, action: () => switchPortal('admin') },
+        { icon: '👥', label: 'Users', active: false, action: () => showToast('12,580 Active Users loaded.', 'info') },
+        { icon: '🪙', label: 'Credit Management', active: false, action: () => openModal('buyCreditsModal') },
+        { icon: '💳', label: 'Payments', active: false, action: () => showToast('All payment gateways online.', 'info') },
+        { icon: '🎞️', label: 'Video Jobs', active: false, action: () => switchPortal('user') },
+        { icon: '⚙️', label: 'Settings', active: false, action: () => openModal('apiModal') }
+      ];
+
+      const items = state.portal === 'user' ? userItems : adminItems;
+      nav.innerHTML = items.map(item => `
+        <button onclick="handleNavClick('${item.label}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+          item.active
+            ? 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-lg shadow-purple-700/30'
+            : 'text-slate-300 hover:bg-[#171b40] hover:text-white'
+        }">
+          <span>${item.icon}</span>
+          <span>${item.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function handleNavClick(label) {
+      if (label === 'Buy Credits' || label === 'Credit Management') openModal('buyCreditsModal');
+      else if (label === 'API Settings' || label === 'Settings') openModal('apiModal');
+      else if (label === 'My Videos') playVideoItem(state.videos[0]);
+      else if (label === 'Video Generator' || label === 'Video Jobs') {
+        switchPortal('user');
+        document.getElementById('promptInput').focus();
+      }
+      if (window.innerWidth < 1024) toggleMobileSidebar();
+    }
+
+    function switchPortal(mode) {
+      state.portal = mode;
+      const userView = document.getElementById('userView');
+      const adminView = document.getElementById('adminView');
+      const btnUser = document.getElementById('btnUserMode');
+      const btnAdmin = document.getElementById('btnAdminMode');
+
+      if (mode === 'user') {
+        userView.classList.remove('hidden');
+        adminView.classList.add('hidden');
+        btnUser.className = 'px-3 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow transition';
+        btnAdmin.className = 'px-3 py-1.5 rounded-lg text-amber-300 hover:text-amber-200 flex items-center gap-1 transition';
+      } else {
+        userView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        btnAdmin.className = 'px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold shadow flex items-center gap-1 transition';
+        btnUser.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
+      }
+      renderSidebar();
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+    }
+
+    // ==================== PROMPT & SETTINGS ====================
+    function updateCharCount() {
+      const len = document.getElementById('promptInput').value.length;
+      document.getElementById('charCount').textContent = `${len} / 5000`;
+    }
+
+    function applyPresetPrompt(text) {
+      document.getElementById('promptInput').value = text;
+      updateCharCount();
+    }
+
+    async function enhancePrompt() {
+      const input = document.getElementById('promptInput');
+      const raw = input.value.trim() || 'A futuristic neon street in Yangon at night';
+      showToast('✨ Enhancing prompt with cinematic camera directions...', 'info');
+
+      if (state.geminiApiKey) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.geminiApiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `Rewrite this AI video prompt into a vivid, cinematic 1-sentence 4K video generation prompt with camera angle and lighting: "${raw}"` }] }]
+            })
+          });
+          const data = await res.json();
+          const enhanced = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (enhanced) {
+            input.value = enhanced.trim();
+            updateCharCount();
+            showToast('Prompt enhanced with Gemini AI!', 'success');
+            return;
+          }
+        } catch (e) {
+          console.warn('Fallback to local enhancer');
+        }
+      }
+
+      input.value = `${raw}, dramatic volumetric neon rim lighting, smooth gimbal tracking shot, shallow depth of field, photorealistic 8k textures, 60fps`;
+      updateCharCount();
+      showToast('Prompt upgraded with cinematic tags!', 'success');
+    }
+
+    function setAspectRatio(ratio) {
+      state.aspectRatio = ratio;
+      const is916 = ratio === '9:16';
+
+      document.getElementById('ratioLeft916').className = is916
+        ? 'ratio-btn flex items-center justify-center gap-3 p-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 border border-purple-400 text-white shadow-lg transition'
+        : 'ratio-btn flex items-center justify-center gap-3 p-3.5 rounded-xl bg-[#15193b] border border-[#2c336b] text-slate-300 hover:border-purple-400/50 transition';
+
+      document.getElementById('ratioLeft169').className = !is916
+        ? 'ratio-btn flex items-center justify-center gap-3 p-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 border border-purple-400 text-white shadow-lg transition'
+        : 'ratio-btn flex items-center justify-center gap-3 p-3.5 rounded-xl bg-[#15193b] border border-[#2c336b] text-slate-300 hover:border-purple-400/50 transition';
+
+      document.getElementById('ratioRight916').className = is916
+        ? 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-violet-600 border border-purple-400 text-white text-xs font-semibold'
+        : 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#171b40] border border-[#2e3570] text-slate-300 text-xs font-semibold';
+
+      document.getElementById('ratioRight169').className = !is916
+        ? 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-violet-600 border border-purple-400 text-white text-xs font-semibold'
+        : 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#171b40] border border-[#2e3570] text-slate-300 text-xs font-semibold';
+    }
+
+    // ==================== VIDEO GENERATION ENGINE ====================
+    function startVideoGeneration() {
+      const prompt = document.getElementById('promptInput').value.trim();
+      if (!prompt) {
+        showToast('ကျေးဇူးပြု၍ Video Prompt အရင်ရိုက်ထည့်ပါခင်ဗျာ။', 'error');
+        document.getElementById('promptInput').focus();
+        return;
+      }
+      if (state.credits < 25) {
+        showToast('Credit မလုံလောက်ပါ။ Buy Credits မှ ထပ်ဖြည့်ပါ။', 'error');
+        openModal('buyCreditsModal');
+        return;
+      }
+
+      state.credits -= 25;
+      updateCreditUI();
+
+      const btn = document.getElementById('generateBtn');
+      const progressBox = document.getElementById('generationProgressBox');
+      const fill = document.getElementById('progressBarFill');
+      const pctText = document.getElementById('progressPercentText');
+      const statusText = document.getElementById('progressStatusText');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60', 'cursor-not-allowed');
+      progressBox.classList.remove('hidden');
+
+      const stages = [
+        { pct: 20, msg: 'Tokenizing prompt & scene composition...' },
+        { pct: 48, msg: 'Synthesizing keyframe motion vectors...' },
+        { pct: 76, msg: 'Upscaling lighting & 1080p textures...' },
+        { pct: 100, msg: 'Finalizing MP4/WebM video stream...' }
+      ];
+
+      let step = 0;
+      const timer = setInterval(() => {
+        if (step < stages.length) {
+          fill.style.width = stages[step].pct + '%';
+          pctText.textContent = stages[step].pct + '%';
+          statusText.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-ping"></span> ${stages[step].msg}`;
+          step++;
+        } else {
+          clearInterval(timer);
+          btn.disabled = false;
+          btn.classList.remove('opacity-60', 'cursor-not-allowed');
+          setTimeout(() => progressBox.classList.add('hidden'), 600);
+
+          const model = document.getElementById('modelSelect').value;
+          const duration = document.getElementById('durationSelect').value;
+          const resolution = document.getElementById('resolutionSelect').value;
+          const themes = ['cyber', 'gold', 'emerald', 'fuchsia'];
+          const newVideo = {
+            id: 'v' + Date.now(),
+            prompt,
+            model,
+            ratio: state.aspectRatio,
+            resolution,
+            duration: `00:00:${duration.padStart(2, '0')}`,
+            date: 'Dec 9, 2026',
+            theme: themes[Math.floor(Math.random() * themes.length)]
+          };
+
+          state.videos.unshift(newVideo);
+          renderRecentVideos();
+          document.getElementById('adminTotalVideos').textContent = (18720 + state.videos.length - 3).toLocaleString();
+          showToast('🎉 AI Video ဖန်တီးမှု အောင်မြင်ပါပြီ!', 'success');
+          playVideoItem(newVideo);
+        }
+      }, 650);
+    }
+
+    function renderRecentVideos() {
+      const container = document.getElementById('recentVideosList');
+      document.getElementById('videoCountBadge').textContent = `${state.videos.length} Videos`;
+
+      const gradients = {
+        cyber: 'from-purple-600 via-indigo-600 to-cyan-500',
+        gold: 'from-amber-500 via-orange-600 to-rose-600',
+        emerald: 'from-emerald-500 via-teal-600 to-cyan-700',
+        fuchsia: 'from-fuchsia-600 via-purple-700 to-indigo-800'
+      };
+
+      container.innerHTML = state.videos.map(v => `
+        <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#111536] border border-[#252c63] hover:border-purple-500/50 transition">
+          <div onclick='playVideoItem(${JSON.stringify(v).replace(/'/g, "&apos;")})' class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+            <div class="w-20 h-12 rounded-lg bg-gradient-to-br ${gradients[v.theme] || gradients.cyber} relative flex items-center justify-center shrink-0 overflow-hidden">
+              <span class="w-6 h-6 rounded-full bg-black/50 text-white flex items-center justify-center text-[10px]">▶</span>
+              <span class="absolute bottom-1 right-1 bg-black/75 text-[9px] px-1 rounded text-white">${v.duration}</span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-white truncate">${v.prompt}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${v.date} • ${v.ratio}</div>
+            </div>
+          </div>
+          <button onclick='playVideoItem(${JSON.stringify(v).replace(/'/g, "&apos;")})' class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1 transition">
+            ⬇ Download
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // ==================== LIVE CANVAS VIDEO RENDERER & DOWNLOADER ====================
+    function playVideoItem(video) {
+      currentPlayingVideo = video;
+      document.getElementById('modalVideoMeta').textContent = `${video.model} • ${video.ratio} • ${video.resolution}`;
+      document.getElementById('modalPromptDisplay').textContent = `Prompt: "${video.prompt}"`;
+      document.getElementById('videoModal').classList.remove('hidden');
+
+      const canvas = document.getElementById('videoCanvas');
+      if (video.ratio === '9:16') {
+        canvas.width = 360;
+        canvas.height = 640;
+      } else {
+        canvas.width = 640;
+        canvas.height = 360;
+      }
+
+      if (activeAnimFrame) cancelAnimationFrame(activeAnimFrame);
+      startCanvasAnimation(canvas, video);
+    }
+
+    function startCanvasAnimation(canvas, video) {
+      const ctx = canvas.getContext('2d');
+      let t = 0;
+
+      const palettes = {
+        cyber: ['#090919', '#4c1d95', '#06b6d4', '#f472b6'],
+        gold: ['#1c110a', '#9a3412', '#f59e0b', '#fde047'],
+        emerald: ['#061c1a', '#065f46', '#10b981', '#67e8f9'],
+        fuchsia: ['#190926', '#701a75', '#d946ef', '#38bdf8']
+      };
+      const pal = palettes[video.theme] || palettes.cyber;
+
+      function render() {
+        t += 0.03;
+        const w = canvas.width;
+        const h = canvas.height;
+
+        // Animated Gradient Sky
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, pal[0]);
+        grad.addColorStop(0.55, pal[1]);
+        grad.addColorStop(1, pal[0]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Glowing AI Sun / Portal Orb
+        const orbX = w * 0.5 + Math.sin(t * 0.7) * (w * 0.14);
+        const orbY = h * 0.36 + Math.cos(t * 0.5) * 18;
+        const orbGrad = ctx.createRadialGradient(orbX, orbY, 8, orbX, orbY, w * 0.35);
+        orbGrad.addColorStop(0, pal[3]);
+        orbGrad.addColorStop(0.4, pal[2]);
+        orbGrad.addColorStop(1, 'transparent');
+        ctx.fillStyle = orbGrad;
+        ctx.beginPath();
+        ctx.arc(orbX, orbY, w * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Perspective Neon Grid Floor
+        ctx.strokeStyle = 'rgba(168, 85, 247, 0.35)';
+        ctx.lineWidth = 1.2;
+        const horizon = h * 0.62;
+        for (let i = -8; i <= 8; i++) {
+          ctx.beginPath();
+          ctx.moveTo(w / 2 + i * 18, horizon);
+          ctx.lineTo(w / 2 + i * 85, h);
+          ctx.stroke();
+        }
+        for (let j = 0; j < 8; j++) {
+          const offset = ((t * 40 + j * 25) % 180);
+          const y = horizon + Math.pow(offset / 180, 1.6) * (h - horizon);
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        // Floating Particles
+        for (let p = 0; p < 22; p++) {
+          const px = ((p * 73 + t * 28) % w);
+          const py = ((p * 97 - t * 35 + h * 10) % h);
+          ctx.fillStyle = p % 2 === 0 ? '#38bdf8' : '#f0abfc';
+          ctx.beginPath();
+          ctx.arc(px, py, (p % 3) + 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtitle & Watermark Bar
+        ctx.fillStyle = 'rgba(9, 9, 25, 0.68)';
+        ctx.fillRect(14, h - 78, w - 28, 62);
+        ctx.strokeStyle = 'rgba(139, 92, 246, 0.5)';
+        ctx.strokeRect(14, h - 78, w - 28, 62);
+
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.fillText(`KH CONTENT AI • ${video.model.toUpperCase()}`, 24, h - 56);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '12px Inter, sans-serif';
+        const shortPrompt = video.prompt.length > 42 ? video.prompt.slice(0, 42) + '...' : video.prompt;
+        ctx.fillText(shortPrompt, 24, h - 34);
+
+        activeAnimFrame = requestAnimationFrame(render);
+      }
+      render();
+    }
+
+    function closeVideoModal() {
+      document.getElementById('videoModal').classList.add('hidden');
+      if (activeAnimFrame) cancelAnimationFrame(activeAnimFrame);
+    }
+
+    function downloadCanvasPNG() {
+      const canvas = document.getElementById('videoCanvas');
+      const link = document.createElement('a');
+      link.download = `KH-AI-Frame-${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('HD Frame (.PNG) downloaded!', 'success');
+    }
+
+    function downloadRecordedVideo() {
+      const canvas = document.getElementById('videoCanvas');
+      const btn = document.getElementById('downloadWebmBtn');
+      if (!canvas.captureStream) {
+        downloadCanvasPNG();
+        return;
+      }
+
+      btn.textContent = '⏳ Recording 3s Clip...';
+      btn.disabled = true;
+
+      const stream = canvas.captureStream(30);
+      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      const chunks = [];
+
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `KH-AI-Video-${Date.now()}.webm`;
+        a.click();
+        URL.revokeObjectURL(url);
+        btn.innerHTML = '⬇️ Download Video (.WebM)';
+        btn.disabled = false;
+        showToast('✅ Video (.WebM) စက်ထဲသို့ Download ဆွဲပြီးပါပြီ!', 'success');
+      };
+
+      recorder.start();
+      setTimeout(() => recorder.stop(), 3000);
+    }
+
+    // ==================== CREDITS & ADMIN LEDGER ====================
+    function openBuyWithMethod(method) {
+      document.getElementById('payMethodSelect').value = method;
+      openModal('buyCreditsModal');
+    }
+
+    function selectPackage(credits, price) {
+      state.selectedPkgCredits = credits;
+      state.selectedPkgPrice = price;
+      document.querySelectorAll('.pkg-btn').forEach(b => {
+        b.className = 'pkg-btn p-3 rounded-xl bg-[#15193b] border border-[#2c336b] text-center';
+      });
+      document.getElementById(`pkg${credits}`).className = 'pkg-btn p-3 rounded-xl bg-violet-600/30 border-2 border-purple-400 text-center';
+    }
+
+    function confirmCreditPurchase() {
+      const method = document.getElementById('payMethodSelect').value;
+      state.credits += state.selectedPkgCredits;
+      state.totalSpent += state.selectedPkgPrice;
+
+      const amountLabel = method === 'MMK'
+        ? `MMK ${(state.selectedPkgPrice * 4500).toLocaleString()}`
+        : `$${state.selectedPkgPrice.toFixed(2)}`;
+
+      state.payments.unshift({
+        id: `#P202600${state.payments.length + 1}`,
+        user: 'KoThura',
+        amount: amountLabel,
+        method,
+        status: 'Paid',
+        time: 'Just now'
+      });
+
+      updateCreditUI();
+      renderAdminPayments();
+      closeModal('buyCreditsModal');
+      showToast(`🎉 +${state.selectedPkgCredits} Credits ဖြည့်သွင်းပြီးပါပြီ!`, 'success');
+    }
+
+    function updateCreditUI() {
+      document.getElementById('creditBalance').textContent = state.credits.toLocaleString();
+      document.getElementById('totalSpentText').textContent = `$ ${state.totalSpent.toFixed(2)}`;
+      document.getElementById('adminKoThuraCredits').textContent = `${state.credits.toLocaleString()} Credits`;
+      document.getElementById('adminTotalRevenue').textContent = `$${(2437.50 + state.totalSpent).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+    }
+
+    function renderAdminPayments() {
+      const tbody = document.getElementById('adminPaymentsTable');
+      tbody.innerHTML = state.payments.map(p => `
+        <tr class="hover:bg-[#181d47]/50">
+          <td class="py-2.5 font-mono text-slate-300">${p.id}</td>
+          <td class="py-2.5 font-semibold text-white">${p.user}</td>
+          <td class="py-2.5 text-amber-300 font-bold">${p.amount}</td>
+          <td class="py-2.5 text-slate-300">${p.method}</td>
+          <td class="py-2.5"><span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">✓ ${p.status}</span></td>
+          <td class="py-2.5 text-slate-400">${p.time}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== MODALS & TOAST ====================
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function saveApiKey() {
+      const val = document.getElementById('geminiApiKeyInput').value.trim();
+      state.geminiApiKey = val;
+      localStorage.setItem('kh_gemini_key', val);
+      document.getElementById('apiStatusLabel').textContent = val ? 'Gemini API Linked' : 'Engine Ready';
+      closeModal('apiModal');
+      showToast(val ? 'Gemini API Key သိမ်းဆည်းပြီးပါပြီ!' : 'API Key ဖယ်ရှားပြီးပါပြီ။', 'success');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    init();
+  </script>
+</body>
+</html>
