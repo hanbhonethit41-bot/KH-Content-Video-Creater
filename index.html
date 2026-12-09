@@ -85,7 +85,7 @@
       <!-- API Key Quick Setup Button -->
       <button onclick="openModal('apiModal')" title="Connect Real AI API Key" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#161a3b] border border-cyan-500/30 text-xs font-medium text-cyan-300 hover:bg-[#1e234d] transition">
         <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span id="apiStatusLabel">Engine Ready</span>
+        <span id="apiStatusLabel">မရှိသေးပါ</span>
       </button>
 
       <!-- User Profile Pill -->
@@ -199,7 +199,7 @@
               <button id="generateBtn" onclick="startVideoGeneration()" class="neon-btn w-full py-3.5 px-6 rounded-xl font-bold text-base text-white flex items-center justify-center gap-2.5">
                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
                 <span>Generate Video ✨</span>
-                <span class="text-xs font-normal bg-black/25 px-2 py-0.5 rounded-full">-25 Credits</span>
+                <span class="text-xs font-normal bg-black/25 px-2 py-0.5 rounded-full">API မရှိသေးပါ</span>
               </button>
             </div>
 
@@ -209,19 +209,21 @@
 
               <div>
                 <label class="block text-xs text-slate-400 mb-1.5">AI Model</label>
-                <select id="modelSelect" class="w-full rounded-xl bg-[#171b40] border border-[#2e3570] px-3.5 py-2.5 text-sm text-white outline-none focus:border-purple-500">
-                  <option value="OmniFlash 1.2">✨ OmniFlash 1.2 (Fast & Sharp)</option>
-                  <option value="Veo Cinematic 3.1">🎬 Veo Cinematic 3.1 (Photorealistic)</option>
-                  <option value="AnimeMotion Pro">🌸 AnimeMotion Pro (3D / Anime)</option>
+                <select id="modelSelect" disabled class="w-full rounded-xl bg-[#171b40] border border-[#2e3570] px-3.5 py-2.5 text-sm text-white opacity-80">
+                  <option value="gemini-omni-1.2-flash" selected>✨ Gemini Omni 1.2 Flash</option>
                 </select>
+                <p class="mt-1.5 text-[11px] text-cyan-300">သတ်မှတ်ထားသော Model — Gemini Omni 1.2 Flash</p>
               </div>
 
               <div>
                 <label class="block text-xs text-slate-400 mb-1.5">Duration</label>
                 <select id="durationSelect" class="w-full rounded-xl bg-[#171b40] border border-[#2e3570] px-3.5 py-2.5 text-sm text-white outline-none focus:border-purple-500">
-                  <option value="5">5 Seconds (Quick Preview)</option>
-                  <option value="15">15 Seconds (TikTok / Reels)</option>
-                  <option value="30" selected>30 Seconds (Full Scene)</option>
+                  <option value="3">3 Seconds</option>
+                  <option value="5" selected>5 Seconds</option>
+                  <option value="8">8 Seconds</option>
+                  <option value="10">10 Seconds</option>
+                  <option value="12">12 Seconds</option>
+                  <option value="15">15 Seconds</option>
                 </select>
               </div>
 
@@ -240,9 +242,10 @@
               <div>
                 <label class="block text-xs text-slate-400 mb-1.5">Resolution</label>
                 <select id="resolutionSelect" class="w-full rounded-xl bg-[#171b40] border border-[#2e3570] px-3.5 py-2.5 text-sm text-white outline-none focus:border-purple-500">
-                  <option value="1080p Full HD" selected>1080p Full HD</option>
-                  <option value="4K Ultra HD">4K Ultra HD (60 FPS)</option>
-                  <option value="720p HD">720p HD (Fast)</option>
+                  <option value="720p" selected>720p HD</option>
+                  <option value="360p">360p Draft</option>
+                  <option value="1080p">1080p Full HD</option>
+                  <option value="4k">4K Ultra HD</option>
                 </select>
               </div>
             </div>
@@ -643,15 +646,20 @@
   <div id="apiModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-panel rounded-2xl max-w-md w-full p-6 border border-cyan-500/40 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-white">🔑 Connect Gemini / Veo API Key</h3>
+        <h3 class="font-bold text-base text-white">🎬 Video Generation Status</h3>
         <button onclick="closeModal('apiModal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
-      <p class="text-xs text-slate-300 leading-relaxed">
-        သင့်ရဲ့ Google AI Studio (Gemini / Veo) API Key ကို ထည့်သွင်းပြီး Prompt Enhancement နဲ့ Cloud AI Engine ကို တိုက်ရိုက်ချိတ်ဆက်နိုင်ပါတယ်။ (Key မထည့်ထားလည်း Built-in Canvas Video Renderer ဖြင့် အပြည့်အဝ သုံးနိုင်ပါသည်။)
-      </p>
-      <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-xl bg-[#10132e] border border-[#2c336b] px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400" />
-      <div class="flex justify-end gap-2">
-        <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">Save Key</button>
+      <div class="rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 space-y-2">
+        <p class="text-sm font-bold text-amber-200">မရှိသေးပါ — API ချိတ်ဆက်မှု မပြီးသေးပါ။</p>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Website ကို GitHub Pages ပေါ်တွင်သာ တင်ထားသောကြောင့် လုံခြုံသော Backend မရှိသေးပါ။ Gemini Omni 1.2 Flash ကို အမှန်တကယ်အသုံးပြုရန် Google Cloud Project, API access, billing နှင့် လုံခြုံသော server-side backend လိုအပ်ပါသည်။
+        </p>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          လုံခြုံရေးအတွက် API Key ကို ဒီ Website ထဲသို့ မထည့်ပါနှင့်။ Backend မချိတ်ဆက်မချင်း Generate နှိပ်လျှင် Credit မဖြတ်ပါ။
+        </p>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="closeModal('apiModal')" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">နားလည်ပါပြီ</button>
       </div>
     </div>
   </div>
@@ -668,7 +676,7 @@
       aspectRatio: '9:16',
       selectedPkgCredits: 500,
       selectedPkgPrice: 10,
-      geminiApiKey: localStorage.getItem('kh_gemini_key') || '',
+      geminiApiKey: '',
       videos: [
         {
           id: 'v1',
@@ -719,10 +727,7 @@
       renderRecentVideos();
       renderAdminPayments();
       updateCreditUI();
-      if (state.geminiApiKey) {
-        document.getElementById('geminiApiKeyInput').value = state.geminiApiKey;
-        document.getElementById('apiStatusLabel').textContent = 'Gemini API Linked';
-      }
+      document.getElementById('apiStatusLabel').textContent = 'မရှိသေးပါ';
     }
 
     function renderSidebar() {
@@ -868,10 +873,8 @@
         return;
       }
 
-      showToast(
-        'AI Video API မချိတ်ဆက်ရသေးပါ။ Credit မဖြတ်ထားပါ။ Backend ချိတ်ဆက်ပြီးမှ Generate လုပ်နိုင်ပါမယ်။',
-        'error'
-      );
+      showToast('Video Generation API မရှိသေးပါ။ Gemini Omni 1.2 Flash Backend ချိတ်ဆက်ပြီးမှ Generate လုပ်နိုင်ပါမယ်။ Credit မဖြတ်ထားပါ။', 'error');
+      openModal('apiModal');
     }
 
     function renderRecentVideos() {
@@ -1120,15 +1123,6 @@
     // ==================== MODALS & TOAST ====================
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-    function saveApiKey() {
-      const val = document.getElementById('geminiApiKeyInput').value.trim();
-      state.geminiApiKey = val;
-      localStorage.setItem('kh_gemini_key', val);
-      document.getElementById('apiStatusLabel').textContent = val ? 'Gemini API Linked' : 'Engine Ready';
-      closeModal('apiModal');
-      showToast(val ? 'Gemini API Key သိမ်းဆည်းပြီးပါပြီ!' : 'API Key ဖယ်ရှားပြီးပါပြီ။', 'success');
-    }
 
     function showToast(msg) {
       const box = document.getElementById('toastBox');
