@@ -266,6 +266,44 @@
           </div>
         </section>
 
+        <!-- Offline Prompt Studio: works without API or credits -->
+        <section id="promptStudio" class="glass-panel rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-white">📝 မြန်မာ Prompt Studio</h2>
+              <p class="text-xs text-slate-400 mt-1">API မလိုပါ • အခမဲ့ Local Prompt Builder • Credit မဖြတ်ပါ</p>
+            </div>
+            <span class="text-xs px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">Offline Ready</span>
+          </div>
+          <div>
+            <label for="storyIdeaInput" class="block text-sm font-semibold text-slate-200 mb-2">ဇာတ်လမ်းအကြောင်းအရာ / Idea</label>
+            <textarea id="storyIdeaInput" rows="3" placeholder="ဥပမာ - မြန်မာမိန်းကလေး ၄ ယောက်နဲ့ လှုပ်ရှားလာတဲ့ ပန်ဒါရုပ်တုတို့ရဲ့ ဟာသဇာတ်လမ်း..." class="w-full rounded-xl bg-[#10132e] border border-[#2c336b] focus:border-purple-500 text-sm text-white placeholder-slate-400 p-3.5 outline-none resize-y"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="sceneCountSelect" class="block text-xs text-slate-400 mb-1.5">Scene အရေအတွက်</label>
+              <select id="sceneCountSelect" class="w-full rounded-xl bg-[#171b40] border border-[#2e3570] px-3 py-2.5 text-sm text-white">
+                <option value="3">3 Scenes</option><option value="4" selected>4 Scenes</option><option value="5">5 Scenes</option><option value="6">6 Scenes</option>
+              </select>
+            </div>
+            <div>
+              <label for="promptStyleSelect" class="block text-xs text-slate-400 mb-1.5">Video Style</label>
+              <select id="promptStyleSelect" class="w-full rounded-xl bg-[#171b40] border border-[#2e3570] px-3 py-2.5 text-sm text-white">
+                <option value="cinematic realistic" selected>Cinematic Realistic</option>
+                <option value="documentary realistic">Documentary Realistic</option>
+                <option value="comedy cinematic realistic">Comedy Cinematic Realistic</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="buildStoryPrompts()" class="neon-btn px-4 py-2.5 rounded-xl text-sm font-bold text-white">✨ Prompt အစုံ ဖန်တီးမယ်</button>
+            <button onclick="copyPromptPackage()" class="px-4 py-2.5 rounded-xl bg-[#202653] border border-[#39427d] text-sm font-semibold text-white hover:bg-[#2a3268]">📋 Copy အားလုံး</button>
+            <button onclick="clearPromptPackage()" class="px-4 py-2.5 rounded-xl bg-[#171b40] border border-[#2e3570] text-sm text-slate-300 hover:text-white">ရှင်းလင်းမယ်</button>
+          </div>
+          <p class="text-[11px] text-slate-400">မှတ်ချက် - ဒီကိရိယာက Prompt စာသားကို သင့် Browser ထဲမှာပဲ ဖန်တီးပေးတာဖြစ်ပြီး Video ကို အမှန်တကယ် Generate မလုပ်ပါ။</p>
+          <textarea id="promptPackageOutput" rows="18" readonly placeholder="ဖန်တီးထားသော Character Prompt, Scene Prompts, Dialogue နှင့် Subtitle များ ဒီနေရာတွင် ပေါ်လာပါမည်။" class="w-full rounded-xl bg-[#090d22] border border-[#2c336b] text-sm leading-6 text-slate-100 placeholder-slate-500 p-4 outline-none resize-y"></textarea>
+        </section>
+
         <!-- Middle Grid: Payment Methods & Recent Videos -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <!-- Payment Methods -->
@@ -809,36 +847,65 @@
       updateCharCount();
     }
 
-    async function enhancePrompt() {
+    function enhancePrompt() {
       const input = document.getElementById('promptInput');
-      const raw = input.value.trim() || 'A futuristic neon street in Yangon at night';
-      showToast('✨ Enhancing prompt with cinematic camera directions...', 'info');
-
-      if (state.geminiApiKey) {
-        try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.geminiApiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: `Rewrite this AI video prompt into a vivid, cinematic 1-sentence 4K video generation prompt with camera angle and lighting: "${raw}"` }] }]
-            })
-          });
-          const data = await res.json();
-          const enhanced = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (enhanced) {
-            input.value = enhanced.trim();
-            updateCharCount();
-            showToast('Prompt enhanced with Gemini AI!', 'success');
-            return;
-          }
-        } catch (e) {
-          console.warn('Fallback to local enhancer');
-        }
+      const raw = input.value.trim();
+      if (!raw) {
+        showToast('အရင်ဆုံး Video Prompt ရေးထည့်ပါ။', 'error');
+        input.focus();
+        return;
       }
-
-      input.value = `${raw}, dramatic volumetric neon rim lighting, smooth gimbal tracking shot, shallow depth of field, photorealistic 8k textures, 60fps`;
+      input.value = raw + '\\n\\nVisual style: cinematic realistic live-action, natural human movement, believable physics, detailed real-world textures, natural lighting, smooth camera movement, consistent characters and location. No 3D animation, no cartoon look, no subtitles or on-screen text unless requested.';
       updateCharCount();
-      showToast('Prompt upgraded with cinematic tags!', 'success');
+      showToast('Prompt ကို Local Cinematic Style ဖြင့် ပြင်ဆင်ပြီးပါပြီ။ API မလိုပါ။', 'success');
+    }
+
+    function buildStoryPrompts() {
+      const idea = document.getElementById('storyIdeaInput').value.trim();
+      const count = Number(document.getElementById('sceneCountSelect').value);
+      const style = document.getElementById('promptStyleSelect').value;
+      if (!idea) {
+        showToast('ဇာတ်လမ်းအကြောင်းအရာကို အရင်ရေးထည့်ပါ။', 'error');
+        document.getElementById('storyIdeaInput').focus();
+        return;
+      }
+      const scenes = [];
+      for (let i = 1; i <= count; i++) {
+        const beat = i === 1 ? 'Establish the location, introduce all four women and the main statue, and clearly show the initial situation.' :
+          i === count ? 'Deliver the funniest payoff, show the characters’ natural reactions, and end with a clear visual punchline.' :
+          'Continue directly from the previous scene, escalate the misunderstanding in a believable way, and keep character positions consistent.';
+        scenes.push('SCENE ' + i + ' — ' + (i === 1 ? 'INTRODUCTION' : i === count ? 'COMEDY ENDING' : 'STORY DEVELOPMENT') +
+          '\\nDuration: 8–10 seconds\\nVideo prompt (English): ' + style + ' live-action video. ' + idea +
+          ' ' + beat + ' Use a clear medium-wide shot followed by natural reaction close-ups, realistic movement, coherent continuity, natural daylight or motivated practical lighting. Exactly the same four adult Myanmar women appear throughout; preserve their faces, hairstyles, outfits and positions. The statue design and location remain identical. No cuts that change the story continuity, no extra people, no 3D animation, no cartoon style, no generated text or logos.\\nMyanmar dialogue: Write short, natural Burmese dialogue suitable for this scene.\\nEnglish subtitle: Translate the Burmese dialogue accurately into concise English subtitles.').join('\\n\\n');
+      }
+      const result = 'KH CONTENT — STORY PROMPT PACKAGE\\n\\nSTORY IDEA\\n' + idea +
+        '\\n\\nCHARACTER CONSISTENCY PROMPT (use in every scene)\\nExactly four adult Myanmar women, all clearly adults, with natural Myanmar facial features and realistic appearances. Girl 1: long black hair, pink sporty T-shirt, white tennis skirt, white sneakers. Girl 2: shoulder-length black hair, light blue sporty T-shirt, black tennis skirt, white sneakers. Girl 3: long black ponytail, yellow sporty T-shirt, navy blue tennis skirt, white sneakers. Girl 4: medium-length black hair, lavender sporty T-shirt, white tennis skirt, white sneakers. Keep the same four faces, hairstyles, outfits, body proportions and voices in every scene.\\n\\nGLOBAL VIDEO STYLE\\n' + style + ' live-action, photorealistic, natural human movement, believable physics, cinematic camera work, realistic lighting, consistent environment. Do not use 3D animation or cartoon styling.\\n\\n' + scenes +
+        '\\n\\nAUDIO & MUSIC\\nUse clear natural Burmese speech, accurate lip-sync, subtle location ambience, and light playful comedy background music kept below dialogue. No narration unless requested.\\n\\nSUBTITLE RULE\\nSpoken language: Burmese. Subtitle language: English. Keep subtitles short, correctly translated, synchronized, and easy to read.\\n\\nNEGATIVE PROMPT\\nNo extra characters, no face changes, no outfit changes, no duplicated people, no distorted hands, no floating objects, no random scene changes, no 3D animation, no cartoon look, no watermark, no unintended text.';
+      document.getElementById('promptPackageOutput').value = result;
+      showToast('Scene ' + count + ' ခုပါ Prompt အစုံ ဖန်တီးပြီးပါပြီ။', 'success');
+    }
+
+    async function copyPromptPackage() {
+      const output = document.getElementById('promptPackageOutput');
+      if (!output.value.trim()) {
+        showToast('Copy လုပ်ရန် Prompt အရင်ဖန်တီးပါ။', 'error');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(output.value);
+        showToast('Prompt အစုံကို Copy ကူးပြီးပါပြီ။', 'success');
+      } catch (e) {
+        output.focus();
+        output.select();
+        document.execCommand('copy');
+        showToast('Prompt ကို Copy လုပ်ရန် Select လုပ်ပေးထားပါသည်။', 'info');
+      }
+    }
+
+    function clearPromptPackage() {
+      document.getElementById('storyIdeaInput').value = '';
+      document.getElementById('promptPackageOutput').value = '';
+      showToast('Prompt Studio ကို ရှင်းလင်းပြီးပါပြီ။', 'info');
     }
 
     function setAspectRatio(ratio) {
