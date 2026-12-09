@@ -860,53 +860,103 @@
       showToast('Prompt ကို Local Cinematic Style ဖြင့် ပြင်ဆင်ပြီးပါပြီ။ API မလိုပါ။', 'success');
     }
 
-    function buildStoryPrompts() {
-      const idea = document.getElementById('storyIdeaInput').value.trim();
-      const count = Number(document.getElementById('sceneCountSelect').value);
-      const style = document.getElementById('promptStyleSelect').value;
-      if (!idea) {
-        showToast('ဇာတ်လမ်းအကြောင်းအရာကို အရင်ရေးထည့်ပါ။', 'error');
-        document.getElementById('storyIdeaInput').focus();
-        return;
-      }
-      const scenes = [];
-      for (let i = 1; i <= count; i++) {
-        const beat = i === 1 ? 'Establish the location, introduce all four women and the main statue, and clearly show the initial situation.' :
-          i === count ? 'Deliver the funniest payoff, show the characters’ natural reactions, and end with a clear visual punchline.' :
-          'Continue directly from the previous scene, escalate the misunderstanding in a believable way, and keep character positions consistent.';
-        scenes.push('SCENE ' + i + ' — ' + (i === 1 ? 'INTRODUCTION' : i === count ? 'COMEDY ENDING' : 'STORY DEVELOPMENT') +
-          '\\nDuration: 8–10 seconds\\nVideo prompt (English): ' + style + ' live-action video. ' + idea +
-          ' ' + beat + ' Use a clear medium-wide shot followed by natural reaction close-ups, realistic movement, coherent continuity, natural daylight or motivated practical lighting. Exactly the same four adult Myanmar women appear throughout; preserve their faces, hairstyles, outfits and positions. The statue design and location remain identical. No cuts that change the story continuity, no extra people, no 3D animation, no cartoon style, no generated text or logos.\\nMyanmar dialogue: Write short, natural Burmese dialogue suitable for this scene.\\nEnglish subtitle: Translate the Burmese dialogue accurately into concise English subtitles.').join('\\n\\n');
-      }
-      const result = 'KH CONTENT — STORY PROMPT PACKAGE\\n\\nSTORY IDEA\\n' + idea +
-        '\\n\\nCHARACTER CONSISTENCY PROMPT (use in every scene)\\nExactly four adult Myanmar women, all clearly adults, with natural Myanmar facial features and realistic appearances. Girl 1: long black hair, pink sporty T-shirt, white tennis skirt, white sneakers. Girl 2: shoulder-length black hair, light blue sporty T-shirt, black tennis skirt, white sneakers. Girl 3: long black ponytail, yellow sporty T-shirt, navy blue tennis skirt, white sneakers. Girl 4: medium-length black hair, lavender sporty T-shirt, white tennis skirt, white sneakers. Keep the same four faces, hairstyles, outfits, body proportions and voices in every scene.\\n\\nGLOBAL VIDEO STYLE\\n' + style + ' live-action, photorealistic, natural human movement, believable physics, cinematic camera work, realistic lighting, consistent environment. Do not use 3D animation or cartoon styling.\\n\\n' + scenes +
-        '\\n\\nAUDIO & MUSIC\\nUse clear natural Burmese speech, accurate lip-sync, subtle location ambience, and light playful comedy background music kept below dialogue. No narration unless requested.\\n\\nSUBTITLE RULE\\nSpoken language: Burmese. Subtitle language: English. Keep subtitles short, correctly translated, synchronized, and easy to read.\\n\\nNEGATIVE PROMPT\\nNo extra characters, no face changes, no outfit changes, no duplicated people, no distorted hands, no floating objects, no random scene changes, no 3D animation, no cartoon look, no watermark, no unintended text.';
-      document.getElementById('promptPackageOutput').value = result;
-      showToast('Scene ' + count + ' ခုပါ Prompt အစုံ ဖန်တီးပြီးပါပြီ။', 'success');
-    }
-
-    async function copyPromptPackage() {
-      const output = document.getElementById('promptPackageOutput');
-      if (!output.value.trim()) {
-        showToast('Copy လုပ်ရန် Prompt အရင်ဖန်တီးပါ။', 'error');
-        return;
-      }
+    window.buildStoryPrompts = function buildStoryPrompts() {
       try {
-        await navigator.clipboard.writeText(output.value);
-        showToast('Prompt အစုံကို Copy ကူးပြီးပါပြီ။', 'success');
-      } catch (e) {
-        output.focus();
-        output.select();
-        document.execCommand('copy');
-        showToast('Prompt ကို Copy လုပ်ရန် Select လုပ်ပေးထားပါသည်။', 'info');
-      }
-    }
+        const ideaEl = document.getElementById('storyIdeaInput');
+        const countEl = document.getElementById('sceneCountSelect');
+        const styleEl = document.getElementById('promptStyleSelect');
+        const output = document.getElementById('promptPackageOutput');
+        if (!ideaEl || !countEl || !styleEl || !output) {
+          throw new Error('Prompt Studio elements are missing. Please reload the page.');
+        }
 
-    function clearPromptPackage() {
+        const idea = ideaEl.value.trim();
+        const count = Math.min(6, Math.max(3, Number(countEl.value) || 4));
+        const style = styleEl.value || 'cinematic realistic';
+        if (!idea) {
+          showToast('ဇာတ်လမ်းအကြောင်းအရာကို အရင်ရေးထည့်ပါ။', 'error');
+          ideaEl.focus();
+          return;
+        }
+
+        const scenes = [];
+        for (let i = 1; i <= count; i++) {
+          const beat = i === 1
+            ? 'Establish the location, introduce all four women and the main statue, and clearly show the initial situation.'
+            : i === count
+              ? 'Deliver the funniest payoff, show the characters’ natural reactions, and end with a clear visual punchline.'
+              : 'Continue directly from the previous scene, escalate the misunderstanding naturally, and preserve character positions.';
+          const label = i === 1 ? 'INTRODUCTION' : i === count ? 'COMEDY ENDING' : 'STORY DEVELOPMENT';
+          scenes.push(
+            'SCENE ' + i + ' — ' + label + '\n' +
+            'Duration: 8–10 seconds\n' +
+            'Video prompt (English): ' + style + ' live-action video. Story: ' + idea + ' ' + beat +
+            ' Use cinematic framing, natural reactions, realistic movement, coherent continuity, and believable lighting. Exactly the same four adult Myanmar women appear throughout; preserve their faces, hairstyles, outfits, and positions. Keep the statue design and location identical. No extra people, no 3D animation, no cartoon style, and no generated text or logos.\n' +
+            'Myanmar dialogue: Include 1–2 short, natural Burmese lines that fit this scene.\n' +
+            'English subtitles: Provide accurate, concise English translations of the Burmese dialogue.'
+          );
+        }
+
+        const result = [
+          'KH CONTENT — STORY PROMPT PACKAGE',
+          '',
+          'STORY IDEA',
+          idea,
+          '',
+          'CHARACTER CONSISTENCY PROMPT (use in every scene)',
+          'Exactly four adult Myanmar women with natural Myanmar facial features and realistic appearances. Girl 1: long black hair, pink sporty T-shirt, white tennis skirt, white sneakers. Girl 2: shoulder-length black hair, light blue sporty T-shirt, black tennis skirt, white sneakers. Girl 3: long black ponytail, yellow sporty T-shirt, navy blue tennis skirt, white sneakers. Girl 4: medium-length black hair, lavender sporty T-shirt, white tennis skirt, white sneakers. Keep the same four faces, hairstyles, outfits, proportions, and voices in every scene.',
+          '',
+          'GLOBAL VIDEO STYLE',
+          style + ' live-action, photorealistic, natural human movement, believable physics, cinematic camera work, realistic lighting, and consistent environment. No 3D animation or cartoon styling.',
+          '',
+          scenes.join('\n\n'),
+          '',
+          'AUDIO & MUSIC',
+          'Use clear natural Burmese speech, accurate lip-sync, subtle location ambience, and light playful comedy background music kept below dialogue. No narration unless requested.',
+          '',
+          'SUBTITLE RULE',
+          'Spoken language: Burmese. Subtitle language: English. Keep subtitles short, accurately translated, synchronized, and easy to read.',
+          '',
+          'NEGATIVE PROMPT',
+          'No extra characters, face changes, outfit changes, duplicated people, distorted hands, floating objects, random scene changes, 3D animation, cartoon look, watermark, or unintended text.'
+        ].join('\n');
+
+        output.value = result;
+        output.dispatchEvent(new Event('input', { bubbles: true }));
+        showToast('Scene ' + count + ' ခုပါ Prompt အစုံ ဖန်တီးပြီးပါပြီ။', 'success');
+        output.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (error) {
+        console.error('Prompt Studio error:', error);
+        showToast('Prompt ဖန်တီးရာတွင် အမှားဖြစ်နေပါသည်။ Page ကို Refresh လုပ်ပြီး ထပ်စမ်းပါ။', 'error');
+      }
+    };
+
+    window.copyPromptPackage = async function copyPromptPackage() {
+      const output = document.getElementById('promptPackageOutput');
+      if (!output || !output.value.trim()) {
+        showToast('Copy မလုပ်မီ Prompt အရင်ဖန်တီးပါ။', 'error');
+        return;
+      }
+      output.focus();
+      output.select();
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(output.value);
+          showToast('Prompt အစုံကို Copy ကူးပြီးပါပြီ။', 'success');
+        } else {
+          const copied = document.execCommand('copy');
+          showToast(copied ? 'Prompt အစုံကို Copy ကူးပြီးပါပြီ။' : 'စာသားကို Select လုပ်ထားပါသည်။ Ctrl+C နှိပ်ပါ။', 'info');
+        }
+      } catch (error) {
+        showToast('စာသားကို Select လုပ်ထားပါသည်။ Ctrl+C နှိပ်ပါ။', 'info');
+      }
+    };
+
+    window.clearPromptPackage = function clearPromptPackage() {
       document.getElementById('storyIdeaInput').value = '';
       document.getElementById('promptPackageOutput').value = '';
       showToast('Prompt Studio ကို ရှင်းလင်းပြီးပါပြီ။', 'info');
-    }
+    };
 
     function setAspectRatio(ratio) {
       state.aspectRatio = ratio;
