@@ -1076,27 +1076,8 @@
     }
 
     function confirmCreditPurchase() {
-      const method = document.getElementById('payMethodSelect').value;
-      state.credits += state.selectedPkgCredits;
-      state.totalSpent += state.selectedPkgPrice;
-
-      const amountLabel = method === 'MMK'
-        ? `MMK ${(state.selectedPkgPrice * 4500).toLocaleString()}`
-        : `$${state.selectedPkgPrice.toFixed(2)}`;
-
-      state.payments.unshift({
-        id: `#P202600${state.payments.length + 1}`,
-        user: 'KoThura',
-        amount: amountLabel,
-        method,
-        status: 'Paid',
-        time: 'Just now'
-      });
-
-      updateCreditUI();
-      renderAdminPayments();
       closeModal('buyCreditsModal');
-      showToast(`🎉 +${state.selectedPkgCredits} Credits ဖြည့်သွင်းပြီးပါပြီ!`, 'success');
+      showToast('Payment Gateway မချိတ်ဆက်ရသေးပါ။ ငွေပေးချေမှု မလုပ်ရသေးသဖြင့် Credit မတိုးထားပါ။', 'error');
     }
 
     function updateCreditUI() {
