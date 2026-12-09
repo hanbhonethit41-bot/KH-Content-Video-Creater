@@ -858,6 +858,8 @@
     }
 
     // ==================== VIDEO GENERATION ENGINE ====================
+    // Real video generation is not connected yet.
+    // Never deduct credits or show a success message for a simulated render.
     function startVideoGeneration() {
       const prompt = document.getElementById('promptInput').value.trim();
       if (!prompt) {
@@ -865,67 +867,11 @@
         document.getElementById('promptInput').focus();
         return;
       }
-      if (state.credits < 25) {
-        showToast('Credit မလုံလောက်ပါ။ Buy Credits မှ ထပ်ဖြည့်ပါ။', 'error');
-        openModal('buyCreditsModal');
-        return;
-      }
 
-      state.credits -= 25;
-      updateCreditUI();
-
-      const btn = document.getElementById('generateBtn');
-      const progressBox = document.getElementById('generationProgressBox');
-      const fill = document.getElementById('progressBarFill');
-      const pctText = document.getElementById('progressPercentText');
-      const statusText = document.getElementById('progressStatusText');
-
-      btn.disabled = true;
-      btn.classList.add('opacity-60', 'cursor-not-allowed');
-      progressBox.classList.remove('hidden');
-
-      const stages = [
-        { pct: 20, msg: 'Tokenizing prompt & scene composition...' },
-        { pct: 48, msg: 'Synthesizing keyframe motion vectors...' },
-        { pct: 76, msg: 'Upscaling lighting & 1080p textures...' },
-        { pct: 100, msg: 'Finalizing MP4/WebM video stream...' }
-      ];
-
-      let step = 0;
-      const timer = setInterval(() => {
-        if (step < stages.length) {
-          fill.style.width = stages[step].pct + '%';
-          pctText.textContent = stages[step].pct + '%';
-          statusText.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-ping"></span> ${stages[step].msg}`;
-          step++;
-        } else {
-          clearInterval(timer);
-          btn.disabled = false;
-          btn.classList.remove('opacity-60', 'cursor-not-allowed');
-          setTimeout(() => progressBox.classList.add('hidden'), 600);
-
-          const model = document.getElementById('modelSelect').value;
-          const duration = document.getElementById('durationSelect').value;
-          const resolution = document.getElementById('resolutionSelect').value;
-          const themes = ['cyber', 'gold', 'emerald', 'fuchsia'];
-          const newVideo = {
-            id: 'v' + Date.now(),
-            prompt,
-            model,
-            ratio: state.aspectRatio,
-            resolution,
-            duration: `00:00:${duration.padStart(2, '0')}`,
-            date: 'Dec 9, 2026',
-            theme: themes[Math.floor(Math.random() * themes.length)]
-          };
-
-          state.videos.unshift(newVideo);
-          renderRecentVideos();
-          document.getElementById('adminTotalVideos').textContent = (18720 + state.videos.length - 3).toLocaleString();
-          showToast('🎉 AI Video ဖန်တီးမှု အောင်မြင်ပါပြီ!', 'success');
-          playVideoItem(newVideo);
-        }
-      }, 650);
+      showToast(
+        'AI Video API မချိတ်ဆက်ရသေးပါ။ Credit မဖြတ်ထားပါ။ Backend ချိတ်ဆက်ပြီးမှ Generate လုပ်နိုင်ပါမယ်။',
+        'error'
+      );
     }
 
     function renderRecentVideos() {
