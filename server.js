@@ -8,6 +8,7 @@ app.use(express.static(__dirname));
 
 const APINEX_BASE_URL = "https://api.apinex.bond/v1";
 const ALLOWED_DURATIONS = [8, 10, 15, 20, 30, 60, 120];
+const DEFAULT_MODEL = "deepseek-v4.1-flash-1017-uncensored";
 
 function normalizeDuration(input) {
   const num = Number(input);
@@ -50,6 +51,10 @@ function buildScenePlan(durationSeconds) {
   return plan;
 }
 
+function getApiKey() {
+  return process.env.VIDEO_API_KEY || process.env.GEMINI_API_KEY || "";
+}
+
 app.get("/", (req, res) => {
   const indexPath = path.join(__dirname, "index.html");
   if (fs.existsSync(indexPath)) {
@@ -68,7 +73,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.post("/api/script", async (req, res) => {
-  const apiKey = process.env.VIDEO_API_KEY || process.env.GEMINI_API_KEY;
+  const apiKey = getApiKey();
   if (!apiKey) {
     return res.status(500).json({ error: "API key is not configured on Render." });
   }
@@ -80,7 +85,7 @@ app.post("/api/script", async (req, res) => {
 
   const duration = normalizeDuration(req.body?.duration);
   const style = String(req.body?.style || "Cinematic Realistic").trim();
-  const model = String(req.body?.model || "deepseek-v4.1-flash-1017-uncensored").trim();
+  const model = String(req.body?.model || DEFAULT_MODEL).trim();
   const plan = buildScenePlan(duration);
   const planText = plan
     .map((p) => `Scene ${p.scene}: ${p.start}s–${p.end}s (${p.sec}s)`)
@@ -115,7 +120,9 @@ app.post("/api/script", async (req, res) => {
     try {
       data = JSON.parse(rawText);
     } catch {
-      return res.status(response.status || 502).json({ error: rawText || "Invalid response from APInex." });
+      return res.status(response.status || 502).json({
+        error: rawText || "Invalid JSON response from APInex.",
+      });
     }
 
     if (!response.ok) {
@@ -139,7 +146,7 @@ app.post("/api/script", async (req, res) => {
 });
 
 app.post("/api/generate", async (req, res) => {
-  const apiKey = process.env.VIDEO_API_KEY || process.env.GEMINI_API_KEY;
+  const apiKey = getApiKey();
   if (!apiKey) {
     return res.status(500).json({ error: "API key is not configured on Render." });
   }
