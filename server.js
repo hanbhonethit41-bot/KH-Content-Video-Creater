@@ -1,6 +1,9 @@
+const path = require("path");
+const fs = require("fs");
 const express = require("express");
+
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 app.use(express.static(__dirname));
 
 const APINEX_BASE_URL = "https://api.apinex.bond/v1";
@@ -8,8 +11,7 @@ const ALLOWED_DURATIONS = [8, 10, 15, 20, 30, 60, 120];
 
 function normalizeDuration(input) {
   const num = Number(input);
-  if (ALLOWED_DURATIONS.includes(num)) return num;
-  return 8;
+  return ALLOWED_DURATIONS.includes(num) ? num : 8;
 }
 
 function buildScenePlan(durationSeconds) {
@@ -48,6 +50,14 @@ function buildScenePlan(durationSeconds) {
   return plan;
 }
 
+app.get("/", (req, res) => {
+  const indexPath = path.join(__dirname, "index.html");
+  if (fs.existsSync(indexPath)) {
+    return res.sendFile(indexPath);
+  }
+  return res.status(200).send("KH-Content-Video-Creater server is running.");
+});
+
 app.get("/api/health", (req, res) => {
   res.json({
     ok: true,
@@ -63,15 +73,14 @@ app.post("/api/script", async (req, res) => {
     return res.status(500).json({ error: "API key is not configured on Render." });
   }
 
-  const idea = (req.body?.idea || "").trim();
-  const duration = normalizeDuration(req.body?.duration);
-  const style = (req.body?.style || "Cinematic Realistic").trim();
-  const model = (req.body?.model || "deepseek-v4.1-flash-1017-uncensored").trim();
-
+  const idea = String(req.body?.idea || "").trim();
   if (!idea) {
     return res.status(400).json({ error: "Idea is required." });
   }
 
+  const duration = normalizeDuration(req.body?.duration);
+  const style = String(req.body?.style || "Cinematic Realistic").trim();
+  const model = String(req.body?.model || "deepseek-v4.1-flash-1017-uncensored").trim();
   const plan = buildScenePlan(duration);
   const planText = plan
     .map((p) => `Scene ${p.scene}: ${p.start}s–${p.end}s (${p.sec}s)`)
@@ -79,10 +88,9 @@ app.post("/api/script", async (req, res) => {
 
   const systemPrompt = [
     "You are a bilingual Myanmar and English short-form 9:16 video script director.",
-    `Total duration: ${duration} seconds. Allowed presets: 8s, 10s, 15s, 20s, 30s, 60s, 120s.`,
-    `Follow this exact scene breakdown: ${planText}.`,
-    "For each scene, include: Time Range & Exact Seconds, Character Consistency Lock, Visual Scene Prompt (English), Camera Movement, and Myanmar Subtitle/Dialogue.",
-    "Keep formatting clean and ready to copy into a video generator."
+    `Total duration: ${duration}s (allowed: 8, 10, 15, 20, 30, 60, 120s). Style: ${style}.`,
+    `Breakdown: ${planText}.`,
+    "For each scene include: Time Range, Character Consistency Lock, English Visual Prompt, Camera Movement, and Myanmar Subtitle/Dialogue.",
   ].join(" ");
 
   try {
@@ -107,18 +115,16 @@ app.post("/api/script", async (req, res) => {
     try {
       data = JSON.parse(rawText);
     } catch {
-      return res.status(response.status || 502).json({ error: rawText || "Invalid JSON from APInex." });
+      return res.status(response.status || 502).json({ error: rawText || "Invalid response from APInex." });
     }
 
     if (!response.ok) {
       return res.status(response.status).json({
         error: data?.error?.message || data?.message || "APInex script request failed.",
-        details: data,
       });
     }
 
     const scriptText = data?.choices?.[0]?.message?.content || data?.output_text || "";
-
     return res.json({
       ok: true,
       model,
@@ -128,7 +134,7 @@ app.post("/api/script", async (req, res) => {
       script: scriptText,
     });
   } catch (err) {
-    return res.status(502).json({ error: err.message || "Network error calling APInex." });
+    return res.status(502).json({ error: err?.message || "Network error calling APInex." });
   }
 });
 
@@ -138,12 +144,11 @@ app.post("/api/generate", async (req, res) => {
     return res.status(500).json({ error: "API key is not configured on Render." });
   }
 
-  const duration = normalizeDuration(req.body?.duration);
   return res.json({
     ok: true,
-    duration,
-    message: "Backend connected. Wire video provider API here.",
-    prompt: req.body?.prompt || "",
+    duration: normalizeDuration(req.body?.duration),
+    message: "Video provider is not wired yet. Use Prompt Studio (/api/script) for scripts.",
+    prompt: String(req.body?.prompt || ""),
   });
 });
 
