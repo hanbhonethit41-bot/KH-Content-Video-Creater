@@ -16,8 +16,6 @@
       --accent1: #6b4aff;
       --accent2: #8e4dff;
       --pill: #211a40;
-      --danger-bg: #3b1424;
-      --danger-border: #8b294d;
     }
     * { box-sizing: border-box; }
     body {
@@ -29,7 +27,7 @@
     }
     .app { display: flex; min-height: 100vh; }
     .sidebar {
-      width: 236px;
+      width: 224px;
       background: var(--sidebar);
       border-right: 1px solid #221b42;
       padding: 20px 14px;
@@ -57,7 +55,7 @@
     .topbar {
       height: 58px; border-bottom: 1px solid #221b42;
       padding: 0 22px; display: flex; align-items: center; justify-content: space-between;
-      background: rgba(11, 9, 24, 0.8); backdrop-filter: blur(8px); gap: 12px;
+      background: rgba(11, 9, 24, 0.8); backdrop-filter: blur(8px); gap: 10px;
     }
     .topbar-right { display: flex; align-items: center; gap: 10px; }
     .pill {
@@ -66,14 +64,14 @@
     }
     .lang-btn {
       background: #1b1633; color: #fff; border: 1px solid #3a306e;
-      padding: 6px 14px; border-radius: 999px; font-size: 12px; cursor: pointer; font-weight: 600;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; cursor: pointer;
     }
     .content {
       padding: 22px;
       display: grid;
       grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.85fr);
       gap: 20px;
-      max-width: 1320px;
+      max-width: 1300px;
       width: 100%;
     }
     @media (max-width: 960px) {
@@ -87,25 +85,6 @@
       border-radius: 18px;
       padding: 22px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-    }
-    .credit-banner {
-      grid-column: 1 / -1;
-      background: linear-gradient(90deg, #271b59, #3b1d6e);
-      border: 1px solid #5940a8;
-      border-radius: 16px;
-      padding: 16px 20px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    }
-    .credit-num { font-size: 26px; font-weight: 800; }
-    .small-btn {
-      padding: 9px 14px; border-radius: 10px; border: 0;
-      background: linear-gradient(90deg, var(--accent1), var(--accent2));
-      color: #fff; font-weight: 700; cursor: pointer; font-size: 13px;
-    }
-    .alert-err {
-      grid-column: 1 / -1;
-      background: var(--danger-bg); border: 1px solid var(--danger-border);
-      color: #ffd6e5; padding: 12px 16px; border-radius: 12px; font-size: 13px;
     }
     .card-title { font-size: 18px; font-weight: 700; margin: 0 0 14px; }
     label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 6px; }
@@ -145,7 +124,7 @@
     }
     .preview-note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
     .history-box {
-      padding: 14px; border-radius: 12px;
+      margin-top: 14px; padding: 14px; border-radius: 12px;
       background: var(--input-bg); border: 1px solid #2c2454; font-size: 13px; color: var(--muted);
     }
     .hidden { display: none; }
@@ -170,23 +149,12 @@
       <header class="topbar">
         <div class="pill" id="welcome-pill">KH Content Video Generator မှ ကြိုဆိုပါသည်</div>
         <div class="topbar-right">
+          <span class="pill" id="credit-pill">0 Credits</span>
           <button class="lang-btn" id="lang-toggle" type="button">English</button>
         </div>
       </header>
 
       <div class="content" id="tab-studio">
-        <div class="credit-banner">
-          <div>
-            <div style="font-size:12px;color:#d6ceff;" id="credit-label">လက်ရှိ Credit လက်ကျန်</div>
-            <div class="credit-num"><span id="credit-balance">0</span> Credits</div>
-          </div>
-          <button class="small-btn" id="go-payment-btn" type="button">Credit ဝယ်ယူရန် →</button>
-        </div>
-
-        <div class="alert-err hidden" id="credit-alert">
-          Credit မရှိပါ (0 Credits) — Prompt Studio (Script) ကိုတော့ စမ်းသပ်ထုတ်နိုင်ပါသည်။ Credit ထည့်လိုပါက <strong>Credit ဝယ်ယူရန်</strong> ကို နှိပ်ပါ။
-        </div>
-
         <section class="card" id="prompt-studio">
           <h1 class="card-title" id="studio-title">⚡ ဗီဒီယို ထုတ်လုပ်ရန်</h1>
 
@@ -199,7 +167,7 @@
 
           <div class="grid-2">
             <div>
-              <label for="model-select">AI Model</label>
+              <label for="model-select" id="model-label">AI Model</label>
               <select id="model-select">
                 <option value="OmniFlash 1.2" selected>✦ OmniFlash 1.2</option>
                 <option value="Cinema Pro v3">Cinema Pro v3</option>
@@ -245,8 +213,8 @@
         <aside class="card">
           <h2 class="card-title" id="preview-title">ဗီဒီယို Preview (9:16)</h2>
           <div class="preview-frame" id="preview-box">
-            <div>No Video Selected</div>
-            <div style="font-size:12px;">Video API မချိတ်ရသေးပါ။ Prompt Studio မှ script ထွက်လာပါမည်။</div>
+            <div id="preview-empty">No Video Selected</div>
+            <div style="font-size:12px;" id="preview-sub">Video API မချိတ်ရသေးပါ။ Prompt Studio မှ script ထွက်လာပါမည်။</div>
           </div>
           <p class="preview-note" id="preview-note">
             လက်ရှိ APInex key သည် chat/script model အတွက်သာ ဖြစ်ပြီး video render endpoint မချိတ်ရသေးပါ။
@@ -256,10 +224,10 @@
 
       <div class="content hidden" id="tab-payment" style="grid-template-columns:1fr;">
         <section class="card">
-          <h2 class="card-title">💳 Credit ဝယ်ယူရန် / Payment Methods</h2>
+          <h2 class="card-title" id="payment-title">💳 Credit ဝယ်ယူရန် / Payment</h2>
           <div class="grid-3">
             <div>
-              <label>Package</label>
+              <label id="pack-label">Package</label>
               <select id="credit-pack">
                 <option value="50">50 Credits (Starter)</option>
                 <option value="150" selected>150 Credits (Creator)</option>
@@ -267,16 +235,16 @@
               </select>
             </div>
             <div>
-              <label>Service Fee</label>
+              <label id="fee-label">Service Fee</label>
               <input type="text" value="2% Automatic Fee" readonly />
             </div>
             <div>
-              <label>Transaction Ref / TXID</label>
-              <input type="text" id="payment-txid" placeholder="e.g. KBZ-123456 / USDT-HASH" />
+              <label id="txid-label">Transaction Ref / TXID</label>
+              <input type="text" id="payment-txid" placeholder="KBZ-123456 / USDT-HASH" />
             </div>
           </div>
 
-          <label>ငွေပေးချေမှု နည်းလမ်းများ (Wallets, Banks, Cards, PayPal, Crypto)</label>
+          <label id="method-label">ငွေပေးချေမှု နည်းလမ်းများ (Wallets, Banks, Cards, PayPal, Crypto)</label>
           <div class="pay-grid" id="payment-methods">
             <button type="button" class="pay-chip active" data-method="KBZPay">KBZPay (MMK)</button>
             <button type="button" class="pay-chip" data-method="AYA Pay">AYA Pay (MMK)</button>
@@ -295,7 +263,7 @@
 
       <div class="content hidden" id="tab-history" style="grid-template-columns:1fr;">
         <section class="card">
-          <h2 class="card-title">🎬 ထုတ်ပြီးသား Script & Prompt မှတ်တမ်း</h2>
+          <h2 class="card-title" id="history-title">🎬 ထုတ်ပြီးသား Script & Prompt မှတ်တမ်း</h2>
           <div class="history-box" id="history-list">မှတ်တမ်း မရှိသေးပါ။</div>
         </section>
       </div>
@@ -319,9 +287,7 @@
       const tabPayment = document.getElementById("tab-payment");
       const tabHistory = document.getElementById("tab-history");
       const langToggle = document.getElementById("lang-toggle");
-      const creditBalanceEl = document.getElementById("credit-balance");
-      const creditAlertEl = document.getElementById("credit-alert");
-      const goPaymentBtn = document.getElementById("go-payment-btn");
+      const creditPill = document.getElementById("credit-pill");
       const payChips = Array.from(document.querySelectorAll(".pay-chip"));
       const confirmPayBtn = document.getElementById("confirm-payment-btn");
       const paymentStatusEl = document.getElementById("payment-status");
@@ -340,13 +306,15 @@
       }
 
       navBtns.forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-      goPaymentBtn?.addEventListener("click", () => switchTab("payment"));
 
       ratioBtns.forEach((b) => {
         b.addEventListener("click", () => {
           ratioBtns.forEach((x) => x.classList.remove("active"));
           b.classList.add("active");
           aspectRatio = b.dataset.ratio || "9:16";
+          document.getElementById("preview-title").textContent = isEnglish
+            ? `Video Preview (${aspectRatio})`
+            : `ဗီဒီယို Preview (${aspectRatio})`;
         });
       });
 
@@ -362,9 +330,10 @@
         const pack = Number(document.getElementById("credit-pack")?.value) || 150;
         const txid = (document.getElementById("payment-txid")?.value || "").trim();
         credits += pack;
-        creditBalanceEl.textContent = String(credits);
-        creditAlertEl.classList.toggle("hidden", credits > 0);
-        paymentStatusEl.textContent = `Local preview: +${pack} Credits added via ${selectedMethod}${txid ? ` (${txid})` : ""}.`;
+        creditPill.textContent = `${credits} Credits`;
+        paymentStatusEl.textContent = isEnglish
+          ? `Local preview: +${pack} Credits added via ${selectedMethod}${txid ? ` (${txid})` : ""}.`
+          : `Local preview: ${selectedMethod} ဖြင့် +${pack} Credits ထည့်ပြီးပါပြီ${txid ? ` (${txid})` : ""}။`;
       });
 
       langToggle.addEventListener("click", () => {
@@ -373,18 +342,22 @@
         document.getElementById("welcome-pill").textContent = isEnglish
           ? "Welcome to KH Content Video Generator"
           : "KH Content Video Generator မှ ကြိုဆိုပါသည်";
-        document.getElementById("studio-title").textContent = isEnglish
-          ? "⚡ Generate Video / Prompt"
-          : "⚡ ဗီဒီယို ထုတ်လုပ်ရန်";
-        document.getElementById("credit-label").textContent = isEnglish
-          ? "Current Credit Balance"
-          : "လက်ရှိ Credit လက်ကျန်";
         document.getElementById("nav-studio").textContent = isEnglish ? "⚡ Generate Video" : "⚡ ဗီဒီယိုထုတ်လုပ်ရန်";
         document.getElementById("nav-payment").textContent = isEnglish ? "💳 Buy Credits" : "💳 Credit ဝယ်ယူရန်";
         document.getElementById("nav-history").textContent = isEnglish ? "🎬 Generated History" : "🎬 ထုတ်ပြီးသား ဗီဒီယိုများ";
-        btn.textContent = isEnglish
-          ? "✦ Generate Script / Prompt"
-          : "✦ ဗီဒီယို / Script Prompt ထုတ်မည်";
+        document.getElementById("studio-title").textContent = isEnglish ? "⚡ Generate Video / Prompt" : "⚡ ဗီဒီယို ထုတ်လုပ်ရန်";
+        document.getElementById("prompt-label").textContent = isEnglish ? "1. Video Prompt / Story Idea" : "၁။ ဗီဒီယို Prompt / ဇာတ်လမ်း Idea";
+        promptInput.placeholder = isEnglish
+          ? "Enter your video prompt or story idea here..."
+          : "ဗီဒီယိုထုတ်လုပ်လိုသော Prompt သို့မဟုတ် Idea ကို ဤနေရာတွင် ရိုက်ထည့်ပါ...";
+        document.getElementById("duration-label").textContent = isEnglish ? "Duration" : "ကြာချိန် (Duration)";
+        document.getElementById("quality-label").textContent = isEnglish ? "Output Quality" : "ရုပ်ထွက်အရည်အသွေး";
+        document.getElementById("ratio-label").textContent = isEnglish ? "Aspect Ratio" : "အချိုးအစား";
+        btn.textContent = isEnglish ? "✦ Generate Script / Prompt" : "✦ ဗီဒီယို / Script Prompt ထုတ်မည်";
+        document.getElementById("preview-title").textContent = isEnglish ? `Video Preview (${aspectRatio})` : `ဗီဒီယို Preview (${aspectRatio})`;
+        document.getElementById("payment-title").textContent = isEnglish ? "💳 Buy Credits / Payment" : "💳 Credit ဝယ်ယူရန် / Payment";
+        confirmPayBtn.textContent = isEnglish ? "Confirm Payment (Local Preview)" : "Payment အတည်ပြုမည် (Local Preview)";
+        document.getElementById("history-title").textContent = isEnglish ? "🎬 Generated Script & Prompt History" : "🎬 ထုတ်ပြီးသား Script & Prompt မှတ်တမ်း";
       });
 
       function syncDuration() {
@@ -409,7 +382,7 @@
       function renderHistory() {
         if (!historyList) return;
         if (!historyItems.length) {
-          historyList.textContent = "မှတ်တမ်း မရှိသေးပါ။";
+          historyList.textContent = isEnglish ? "No history yet." : "မှတ်တမ်း မရှိသေးပါ။";
           return;
         }
         historyList.innerHTML = historyItems
@@ -419,13 +392,12 @@
 
       syncDuration();
       updateCount();
-      creditAlertEl.classList.toggle("hidden", credits > 0);
       promptInput?.addEventListener("input", updateCount);
 
       btn?.addEventListener("click", async () => {
         const idea = (promptInput?.value || "").trim();
         if (!idea) {
-          statusEl.textContent = "Prompt / Idea အရင်ထည့်ပါ။";
+          statusEl.textContent = isEnglish ? "Please enter a prompt or idea first." : "Prompt / Idea အရင်ထည့်ပါ။";
           return;
         }
 
@@ -435,7 +407,9 @@
         const style = `${modelName} • ${quality} • ${aspectRatio}`;
 
         btn.disabled = true;
-        statusEl.textContent = `Prompt Studio (${duration}s) မှ Script ထုတ်နေပါသည်...`;
+        statusEl.textContent = isEnglish
+          ? `Generating script from Prompt Studio (${duration}s)...`
+          : `Prompt Studio (${duration}s) မှ Script ထုတ်နေပါသည်...`;
 
         try {
           const res = await fetch("/api/script", {
