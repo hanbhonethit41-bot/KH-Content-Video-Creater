@@ -2,78 +2,68 @@
 (function () {
   const DURATIONS = [8, 10, 15, 20, 30, 60, 120];
 
-  const studioCard = Array.from(document.querySelectorAll("section, div, article"))
-    .find((el) => el.textContent && el.textContent.includes("Prompt Studio") && el.querySelector("textarea"));
+  function syncDurationSelects() {
+    const selects = Array.from(document.querySelectorAll("select"));
+    const durationSelect = selects.find((sel) => {
+      const txt = sel.textContent || "";
+      return txt.includes("Extend +120") || txt.includes("25s") || txt.includes("10s");
+    });
 
-  if (!studioCard) return;
+    if (!durationSelect) return null;
 
-  const textareas = Array.from(studioCard.querySelectorAll("textarea"));
-  const ideaInput = textareas[0] || null;
-  const outputBox = textareas[textareas.length - 1] || null;
-  const selects = Array.from(studioCard.querySelectorAll("select"));
-  const styleSelect = selects[1] || selects[0] || null;
-
-  const generateBtn = Array.from(studioCard.querySelectorAll("button"))
-    .find((btn) => /prompt|generate|ထုတ်/i.test(btn.textContent || ""));
-
-  if (!ideaInput || !outputBox || !generateBtn) return;
-
-  let durationSelect = studioCard.querySelector("#kh-duration-select");
-  if (!durationSelect) {
-    const wrap = document.createElement("div");
-    wrap.style.cssText = "display:flex;align-items:center;gap:8px;margin:8px 0;";
-
-    const label = document.createElement("label");
-    label.htmlFor = "kh-duration-select";
-    label.textContent = "Duration:";
-    label.style.cssText = "font-size:12px;opacity:0.9;";
-
-    durationSelect = document.createElement("select");
-    durationSelect.id = "kh-duration-select";
-    durationSelect.style.cssText = "padding:6px 10px;border-radius:6px;background:#161622;color:#fff;border:1px solid #444;";
+    const currentVal = parseInt(durationSelect.value, 10);
+    durationSelect.innerHTML = "";
 
     DURATIONS.forEach((sec) => {
       const opt = document.createElement("option");
       opt.value = String(sec);
       opt.textContent = `${sec}s`;
-      if (sec === 8) opt.selected = true;
+      if (sec === (DURATIONS.includes(currentVal) ? currentVal : 8)) {
+        opt.selected = true;
+      }
       durationSelect.appendChild(opt);
     });
 
-    wrap.appendChild(label);
-    wrap.appendChild(durationSelect);
-    generateBtn.parentElement?.insertBefore(wrap, generateBtn);
+    return durationSelect;
   }
 
-  let statusEl = studioCard.querySelector("#kh-studio-status");
+  const durationSelect = syncDurationSelects();
+  if (!durationSelect) return;
+
+  const container = durationSelect.closest("section, div, form") || document.body;
+  const promptInput = container.querySelector("textarea");
+  const actionBtn = Array.from(container.querySelectorAll("button"))
+    .find((btn) => /prompt|generate|ထုတ်|ဗီဒီယို/i.test(btn.textContent || ""));
+
+  if (!promptInput || !actionBtn) return;
+
+  let statusEl = document.getElementById("kh-studio-status");
   if (!statusEl) {
     statusEl = document.createElement("div");
     statusEl.id = "kh-studio-status";
-    statusEl.style.cssText = "margin-top:8px;font-size:12px;opacity:0.85;";
-    generateBtn.parentElement?.appendChild(statusEl);
+    statusEl.style.cssText = "margin-top:8px;font-size:12px;opacity:0.9;";
+    actionBtn.parentElement?.appendChild(statusEl);
   }
 
-  generateBtn.addEventListener("click", async (e) => {
+  actionBtn.addEventListener("click", async (e) => {
     e.preventDefault();
     e.stopImmediatePropagation();
 
-    const idea = (ideaInput.value || "").trim();
+    const idea = (promptInput.value || "").trim();
     if (!idea) {
-      statusEl.textContent = "ဇာတ်လမ်းအကြောင်းအရာ / Idea အရင်ထည့်ပါ။";
+      statusEl.textContent = "Prompt / Idea အရင်ထည့်ပါ။";
       return;
     }
 
     const duration = Number(durationSelect.value) || 8;
-    const style = styleSelect?.value || "Cinematic Realistic";
-
-    generateBtn.disabled = true;
+    actionBtn.disabled = true;
     statusEl.textContent = `Prompt Studio (${duration}s) မှ Script ထုတ်နေပါသည်...`;
 
     try {
       const res = await fetch("/api/script", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idea, duration, style }),
+        body: JSON.stringify({ idea, duration }),
       });
 
       const data = await res.json();
@@ -81,13 +71,13 @@
         throw new Error(data.error || `Request failed (${res.status})`);
       }
 
-      outputBox.value = data.script || "";
-      outputBox.dispatchEvent(new Event("input", { bubbles: true }));
+      promptInput.value = data.script || "";
+      promptInput.dispatchEvent(new Event("input", { bubbles: true }));
       statusEl.textContent = `ပြီးပါပြီ (${data.duration}s • ${data.scenes} scenes • ${data.model})`;
     } catch (err) {
       statusEl.textContent = `Error: ${err.message}`;
     } finally {
-      generateBtn.disabled = false;
+      actionBtn.disabled = false;
     }
   }, true);
 })();
