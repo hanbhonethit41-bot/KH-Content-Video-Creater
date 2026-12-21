@@ -1,84 +1,172 @@
-<script>
-(function () {
-  const DURATIONS = [8, 10, 15, 20, 30, 60, 120];
-
-  function syncDurationSelects() {
-    const selects = Array.from(document.querySelectorAll("select"));
-    const durationSelect = selects.find((sel) => {
-      const txt = sel.textContent || "";
-      return txt.includes("Extend +120") || txt.includes("25s") || txt.includes("10s");
-    });
-
-    if (!durationSelect) return null;
-
-    const currentVal = parseInt(durationSelect.value, 10);
-    durationSelect.innerHTML = "";
-
-    DURATIONS.forEach((sec) => {
-      const opt = document.createElement("option");
-      opt.value = String(sec);
-      opt.textContent = `${sec}s`;
-      if (sec === (DURATIONS.includes(currentVal) ? currentVal : 8)) {
-        opt.selected = true;
-      }
-      durationSelect.appendChild(opt);
-    });
-
-    return durationSelect;
-  }
-
-  const durationSelect = syncDurationSelects();
-  if (!durationSelect) return;
-
-  const container = durationSelect.closest("section, div, form") || document.body;
-  const promptInput = container.querySelector("textarea");
-  const actionBtn = Array.from(container.querySelectorAll("button"))
-    .find((btn) => /prompt|generate|ထုတ်|ဗီဒီယို/i.test(btn.textContent || ""));
-
-  if (!promptInput || !actionBtn) return;
-
-  let statusEl = document.getElementById("kh-studio-status");
-  if (!statusEl) {
-    statusEl = document.createElement("div");
-    statusEl.id = "kh-studio-status";
-    statusEl.style.cssText = "margin-top:8px;font-size:12px;opacity:0.9;";
-    actionBtn.parentElement?.appendChild(statusEl);
-  }
-
-  actionBtn.addEventListener("click", async (e) => {
-    e.preventDefault();
-    e.stopImmediatePropagation();
-
-    const idea = (promptInput.value || "").trim();
-    if (!idea) {
-      statusEl.textContent = "Prompt / Idea အရင်ထည့်ပါ။";
-      return;
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KH Content Video Generator — Prompt Studio</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #0d0d16;
+      color: #f3f4f8;
+      padding: 24px;
     }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .badge {
+      background: #1d1b33; border: 1px solid #3c3770;
+      padding: 6px 12px; border-radius: 999px; font-size: 13px;
+    }
+    .grid {
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px;
+    }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: #161626; border: 1px solid #2b2a46;
+      border-radius: 14px; padding: 18px;
+    }
+    h1 { margin: 0; font-size: 20px; }
+    h2 { margin: 0 0 12px; font-size: 16px; }
+    label { display: block; font-size: 13px; color: #c7c9dc; margin: 12px 0 6px; }
+    textarea, select {
+      width: 100%; border-radius: 10px; border: 1px solid #3a395c;
+      background: #0e0e1a; color: #fff; padding: 10px 12px; font-size: 14px;
+    }
+    textarea { min-height: 150px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    button {
+      margin-top: 14px; width: 100%; border: 0; border-radius: 10px;
+      padding: 12px 16px; font-size: 15px; font-weight: 600;
+      background: linear-gradient(90deg, #6d4aff, #4b7bff); color: #fff; cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    #kh-studio-status { margin-top: 10px; font-size: 13px; color: #b8c2ff; }
+    .preview-box {
+      aspect-ratio: 9 / 16; max-height: 440px; width: 100%;
+      background: #0b0b12; border: 1px dashed #353454; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: #8f92ad; font-size: 14px; text-align: center; padding: 16px;
+    }
+    .note { margin-top: 10px; font-size: 12px; color: #9ea3be; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>KH Content Video Generator</h1>
+      <div class="badge">Prompt Studio • 8s–120s</div>
+    </div>
 
-    const duration = Number(durationSelect.value) || 8;
-    actionBtn.disabled = true;
-    statusEl.textContent = `Prompt Studio (${duration}s) မှ Script ထုတ်နေပါသည်...`;
+    <div class="grid">
+      <section class="card" id="prompt-studio">
+        <h2>Prompt Studio (မြန်မာ / English Script)</h2>
+        <label for="idea-input">ဇာတ်လမ်းအကြောင်းအရာ / Idea</label>
+        <textarea id="idea-input" placeholder="ဥပမာ- ရန်ကုန်ညဈေးထဲမှာ သူငယ်ချင်း ၄ ယောက် ဟာသဗီဒီယိုရိုက်တဲ့ ဇာတ်လမ်း"></textarea>
 
-    try {
-      const res = await fetch("/api/script", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idea, duration }),
+        <div class="row">
+          <div>
+            <label for="duration-select">ကြာချိန် (Duration)</label>
+            <select id="duration-select">
+              <option value="8" selected>8s</option>
+              <option value="10">10s</option>
+              <option value="15">15s</option>
+              <option value="20">20s</option>
+              <option value="30">30s</option>
+              <option value="60">60s</option>
+              <option value="120">120s</option>
+            </select>
+          </div>
+          <div>
+            <label for="style-select">Style</label>
+            <select id="style-select">
+              <option value="Cinematic Realistic" selected>Cinematic Realistic</option>
+              <option value="Vertical Comedy 9:16">Vertical Comedy 9:16</option>
+              <option value="Historical Myth">Historical Myth</option>
+              <option value="Sci-Fi Neon">Sci-Fi Neon</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="generate-script-btn" type="button">Script / Prompt ထုတ်မည်</button>
+        <div id="kh-studio-status">အသင့်ဖြစ်ပါပြီ။</div>
+
+        <label for="output-box">ထွက်လာသော Script & Scene Prompts</label>
+        <textarea id="output-box" readonly placeholder="ဒီနေရာမှာ Scene breakdown နဲ့ prompt တွေ ထွက်လာပါမည်..."></textarea>
+      </section>
+
+      <aside class="card">
+        <h2>Preview (9:16)</h2>
+        <div class="preview-box">
+          Video API မချိတ်ရသေးပါ။<br />Prompt Studio မှ script ကို copy ယူပြီး အသုံးပြုနိုင်ပါသည်။
+        </div>
+        <p class="note">
+          လက်ရှိ APInex key သည် chat/script model အတွက်သာ ဖြစ်ပြီး video render endpoint မချိတ်ရသေးပါ။
+        </p>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DURATIONS = [8, 10, 15, 20, 30, 60, 120];
+      const durationSelect = document.getElementById("duration-select");
+      const styleSelect = document.getElementById("style-select");
+      const ideaInput = document.getElementById("idea-input");
+      const outputBox = document.getElementById("output-box");
+      const btn = document.getElementById("generate-script-btn");
+      const statusEl = document.getElementById("kh-studio-status");
+
+      if (durationSelect) {
+        const current = Number(durationSelect.value);
+        durationSelect.innerHTML = "";
+        DURATIONS.forEach((sec) => {
+          const opt = document.createElement("option");
+          opt.value = String(sec);
+          opt.textContent = `${sec}s`;
+          if (sec === (DURATIONS.includes(current) ? current : 8)) opt.selected = true;
+          durationSelect.appendChild(opt);
+        });
+      }
+
+      if (!btn || !ideaInput || !outputBox || !durationSelect) return;
+
+      btn.addEventListener("click", async () => {
+        const idea = ideaInput.value.trim();
+        if (!idea) {
+          statusEl.textContent = "ဇာတ်လမ်းအကြောင်းအရာ / Idea အရင်ထည့်ပါ။";
+          return;
+        }
+
+        const duration = Number(durationSelect.value) || 8;
+        const style = styleSelect ? styleSelect.value : "Cinematic Realistic";
+
+        btn.disabled = true;
+        statusEl.textContent = `Prompt Studio (${duration}s) မှ Script ထုတ်နေပါသည်...`;
+
+        try {
+          const res = await fetch("/api/script", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ idea, duration, style }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || `Request failed (${res.status})`);
+          }
+          outputBox.value = data.script || "";
+          statusEl.textContent = `ပြီးပါပြီ (${data.duration}s • ${data.scenes} scenes • ${data.model})`;
+        } catch (err) {
+          statusEl.textContent = `Error: ${err.message}`;
+        } finally {
+          btn.disabled = false;
+        }
       });
-
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || `Request failed (${res.status})`);
-      }
-
-      promptInput.value = data.script || "";
-      promptInput.dispatchEvent(new Event("input", { bubbles: true }));
-      statusEl.textContent = `ပြီးပါပြီ (${data.duration}s • ${data.scenes} scenes • ${data.model})`;
-    } catch (err) {
-      statusEl.textContent = `Error: ${err.message}`;
-    } finally {
-      actionBtn.disabled = false;
-    }
-  }, true);
-})();
-</script>
+    })();
+  </script>
+</body>
+</html>
