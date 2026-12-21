@@ -4,12 +4,56 @@ app.use(express.json());
 app.use(express.static(__dirname));
 
 const APINEX_BASE_URL = "https://api.apinex.bond/v1";
+const ALLOWED_DURATIONS = [8, 10, 15, 20, 30, 60, 120];
+
+function normalizeDuration(input) {
+  const num = Number(input);
+  if (ALLOWED_DURATIONS.includes(num)) return num;
+  return 8;
+}
+
+function buildScenePlan(durationSeconds) {
+  if (durationSeconds === 8) return [{ scene: 1, start: 0, end: 8, sec: 8 }];
+  if (durationSeconds === 10) return [{ scene: 1, start: 0, end: 10, sec: 10 }];
+  if (durationSeconds === 15) {
+    return [
+      { scene: 1, start: 0, end: 8, sec: 8 },
+      { scene: 2, start: 8, end: 15, sec: 7 },
+    ];
+  }
+  if (durationSeconds === 20) {
+    return [
+      { scene: 1, start: 0, end: 10, sec: 10 },
+      { scene: 2, start: 10, end: 20, sec: 10 },
+    ];
+  }
+  if (durationSeconds === 30) {
+    return [
+      { scene: 1, start: 0, end: 10, sec: 10 },
+      { scene: 2, start: 10, end: 20, sec: 10 },
+      { scene: 3, start: 20, end: 30, sec: 10 },
+    ];
+  }
+
+  const chunk = 15;
+  const plan = [];
+  let cursor = 0;
+  let idx = 1;
+  while (cursor < durationSeconds) {
+    const sec = Math.min(chunk, durationSeconds - cursor);
+    plan.push({ scene: idx, start: cursor, end: cursor + sec, sec });
+    cursor += sec;
+    idx += 1;
+  }
+  return plan;
+}
 
 app.get("/api/health", (req, res) => {
   res.json({
     ok: true,
     hasVideoKey: Boolean(process.env.VIDEO_API_KEY),
     hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
+    allowedDurations: ALLOWED_DURATIONS,
   });
 });
 
@@ -20,7 +64,7 @@ app.post("/api/script", async (req, res) => {
   }
 
   const idea = (req.body?.idea || "").trim();
-  const scenes = Number(req.body?.scenes) || 4;
+  const duration = normalizeDuration(req.body?.duration);
   const style = (req.body?.style || "Cinematic Realistic").trim();
   const model = (req.body?.model || "deepseek-v4.1-flash-1017-uncensored").trim();
 
@@ -28,11 +72,17 @@ app.post("/api/script", async (req, res) => {
     return res.status(400).json({ error: "Idea is required." });
   }
 
+  const plan = buildScenePlan(duration);
+  const planText = plan
+    .map((p) => `Scene ${p.scene}: ${p.start}s–${p.end}s (${p.sec}s)`)
+    .join(", ");
+
   const systemPrompt = [
     "You are a bilingual Myanmar and English short-form 9:16 video script director.",
-    `Create exactly ${scenes} scenes in style: ${style}.`,
-    "For each scene, provide: Character Consistency Lock, Visual Scene Prompt (English), Camera Movement, Duration (seconds), and Myanmar Subtitle/Dialogue.",
-    "Keep formatting clean and easy to copy into a video generator."
+    `Total duration: ${duration} seconds. Allowed presets: 8s, 10s, 15s, 20s, 30s, 60s, 120s.`,
+    `Follow this exact scene breakdown: ${planText}.`,
+    "For each scene, include: Time Range & Exact Seconds, Character Consistency Lock, Visual Scene Prompt (English), Camera Movement, and Myanmar Subtitle/Dialogue.",
+    "Keep formatting clean and ready to copy into a video generator."
   ].join(" ");
 
   try {
@@ -67,14 +117,14 @@ app.post("/api/script", async (req, res) => {
       });
     }
 
-    const scriptText =
-      data?.choices?.[0]?.message?.content ||
-      data?.output_text ||
-      "";
+    const scriptText = data?.choices?.[0]?.message?.content || data?.output_text || "";
 
     return res.json({
       ok: true,
       model,
+      duration,
+      scenes: plan.length,
+      plan,
       script: scriptText,
     });
   } catch (err) {
@@ -88,8 +138,10 @@ app.post("/api/generate", async (req, res) => {
     return res.status(500).json({ error: "API key is not configured on Render." });
   }
 
+  const duration = normalizeDuration(req.body?.duration);
   return res.json({
     ok: true,
+    duration,
     message: "Backend connected. Wire video provider API here.",
     prompt: req.body?.prompt || "",
   });
